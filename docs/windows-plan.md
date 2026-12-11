@@ -89,6 +89,8 @@ The layers point one way, `App → Services → Core`, as on the Mac, enforced b
   is the reference; port it to Core with the same tests). Each local record gets its sync id on
   first upload and a synced flag. "Neon database URL" goes in the Keys pane and Credential Manager;
   the device name defaults to the PC name. Home shows all devices when synced.
+- **Vocabulary sync:** the same table `murmur_vocabulary` and rules as the Mac (`CLAUDE.md` →
+  Vocabulary sync), ported 1:1 (`VocabularySync`, `NeonSql`, the same tests).
 - **Main window:** opened from the tray icon. The same panes: Home, History, Vocabulary, Cleanup,
   Audio, Shortcut & Overlay, Keys.
 - **Start with Windows:** a toggle in the app (per-user Run registry key).

@@ -59,8 +59,8 @@ public static class KeysPane
         statusRow.Children.Add(status);
         return Ui.Section(
             "Stats sync",
-            "Combines Home's numbers across your devices (the Mac uses the same database). Only counts are shared "
-            + "(time, words, seconds spoken), never what you said.",
+            "Combines Home's numbers across your devices and keeps one shared vocabulary (the Mac uses the same "
+            + "database). Only counts and your vocabulary terms are shared (time, words, seconds spoken), never what you said.",
             ApiKeyField.Build("Neon database URL", AppConstants.Credentials.NeonTarget),
             Ui.Row("This device's name", deviceName),
             Ui.Secondary($"Empty uses \"{Environment.MachineName}\"."),

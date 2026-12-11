@@ -89,12 +89,21 @@ owns architecture, quality and maintenance.
 - **Stats sync (optional): the user's Neon database**, via Neon's HTTPS SQL endpoint
   (`POST https://<host>/sql`, `Neon-Connection-String` header; format from Neon's driver source),
   no Postgres driver. Table `murmur_dictations` (id, device, dictated_at, word_count,
-  speaking_seconds), created by the app. **Numbers only, never text.** The database URL lives only
+  speaking_seconds), created by the app. **Numbers only, never text** (the vocabulary below is the
+  one exception, no transcript or screen text ever goes up). The database URL lives only
   in the Keychain (`neon-database-url`), never in the repo or logs. Each record gets its
   `syncID` on first upload (never a migration default) and inserts are `on conflict do nothing`,
   so retries can't double-count. `StatsSyncController` uploads after each dictation and at launch,
   fetches when Home opens; no polling. Home shows all devices when synced, else this Mac only.
   The Windows app uses the same table (see `docs/windows-plan.md`).
+- **Vocabulary sync** (same database, no extra setup): table `murmur_vocabulary` (term_key =
+  `lower(term)` computed in Postgres, term, is_removed, changed_at). A removed term stays as a marker,
+  so a removal reaches devices that were offline. `Settings.syncedVocabulary` is the list as of the
+  last sync; a sync pushes the difference (removals first, so a case change survives), fetches, and
+  takes the shared list (`VocabularySync`, Core, tested). An empty table is seeded with the syncing
+  device's list; a device that never synced adopts the table. An edit made during a sync is kept and
+  synced right after. `VocabularySyncController` runs at launch, when Vocabulary opens, after each
+  edit and each dictation, and on Test Connection; no polling.
 
 ## Layout
 
@@ -117,7 +126,7 @@ scripts/                 gates.sh, bundle.sh, make-icon.sh, create-signing-cert.
 ## Single source of truth
 
 - What both apps must agree on lives in `shared/`: `config.json` (model, API version, beta, effort,
-  max tokens, chunk sizes, context words, timeouts, Deepgram URL/model/language codes) and
+  max tokens, chunk sizes, context words, timeouts, Deepgram URL/model/language codes, sync table names) and
   `cleanup-prompt.json` (every prompt text). The Mac bundles them as a SwiftPM resource through the
   `Sources/MurmurCore/Shared` symlink (`SharedFiles.swift`; `bundle.sh` copies the resource bundle
   into the app); Windows embeds them. `AppConstants` re-exports them. Edit the JSON, never a copy.

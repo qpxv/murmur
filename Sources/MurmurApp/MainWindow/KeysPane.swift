@@ -99,8 +99,8 @@ struct KeysPane: View {
             Text("Stats Sync")
         } footer: {
             Text(
-                "Combines Home's numbers across your devices. Only counts are shared "
-                    + "(time, words, seconds spoken), never what you said."
+                "Combines Home's numbers across your devices and keeps one shared vocabulary. Only counts "
+                    + "and your vocabulary terms are shared (time, words, seconds spoken), never what you said."
             )
         }
     }
