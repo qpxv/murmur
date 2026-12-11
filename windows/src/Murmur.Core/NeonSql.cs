@@ -13,7 +13,7 @@ public static class NeonSql
     /// <summary>One dictation as stored in the shared table.</summary>
     public sealed record Row(Guid Id, string Device, DateTimeOffset Date, int WordCount, double SpeakingSeconds);
 
-    private const string Table = AppConstants.Sync.TableName;
+    private static readonly string Table = AppConstants.Sync.DictationsTable;
 
     private static readonly JsonSerializerOptions Options = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 

@@ -26,5 +26,9 @@
     "maxKeyterms": 30,
     "maxElements": 1500,
     "readTimeoutSeconds": 0.25
+  },
+  "sync": {
+    "dictationsTable": "murmur_dictations",
+    "vocabularyTable": "murmur_vocabulary"
   }
 }

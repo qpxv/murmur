@@ -33,7 +33,7 @@ public static class SharedFiles
 }
 
 /// <summary><c>shared/config.json</c>.</summary>
-public sealed record SharedConfig(SharedConfig.CleanupConfig Cleanup, SharedConfig.DeepgramConfig Deepgram, SharedConfig.ScreenConfig Screen)
+public sealed record SharedConfig(SharedConfig.CleanupConfig Cleanup, SharedConfig.DeepgramConfig Deepgram, SharedConfig.ScreenConfig Screen, SharedConfig.SyncConfig Sync)
 {
     public sealed record CleanupConfig(
         Uri MessagesUrl,
@@ -54,6 +54,9 @@ public sealed record SharedConfig(SharedConfig.CleanupConfig Cleanup, SharedConf
     public sealed record DeepgramLanguages(string English, string German);
 
     public sealed record ScreenConfig(int MaxCharacters, int MaxKeyterms, int MaxElements, double ReadTimeoutSeconds);
+
+    /// <summary>Table names in the user's Neon database.</summary>
+    public sealed record SyncConfig(string DictationsTable, string VocabularyTable);
 }
 
 /// <summary><c>shared/cleanup-prompt.json</c>: the building blocks of the cleanup system prompt.</summary>

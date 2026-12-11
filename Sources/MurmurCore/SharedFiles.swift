@@ -54,9 +54,16 @@ struct SharedConfig: Decodable, Sendable {
         let readTimeoutSeconds: Double
     }
 
+    /// Table names in the user's Neon database.
+    struct Sync: Decodable, Sendable {
+        let dictationsTable: String
+        let vocabularyTable: String
+    }
+
     let cleanup: Cleanup
     let deepgram: Deepgram
     let screen: Screen
+    let sync: Sync
 }
 
 /// `shared/cleanup-prompt.json`: the building blocks of the cleanup system prompt.

@@ -76,9 +76,13 @@ public enum AppConstants {
         public static let readTimeout: TimeInterval = shared.readTimeoutSeconds
     }
 
+    // the table names live in shared/config.json, which the windows app reads too
     public enum Sync {
+        private static let shared = SharedFiles.config.sync
         /// Holds one row per dictation from every device: numbers only, never text.
-        public static let tableName = "murmur_dictations"
+        public static let dictationsTable = shared.dictationsTable
+        /// Holds every device's vocabulary terms, removed ones kept as markers.
+        public static let vocabularyTable = shared.vocabularyTable
         /// Neon's HTTPS SQL endpoint lives at this path on the database host.
         public static let endpointPath = "/sql"
         public static let connectionHeader = "Neon-Connection-String"

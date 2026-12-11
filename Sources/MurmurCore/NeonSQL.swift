@@ -29,7 +29,7 @@ public enum NeonSQL {
         let queries: [Query]
     }
 
-    private static let table = AppConstants.Sync.tableName
+    private static let table = AppConstants.Sync.dictationsTable
 
     private static let createTable = Query(
         query: """

@@ -83,8 +83,11 @@ public static class AppConstants
 
     public static class Sync
     {
+        private static readonly SharedConfig.SyncConfig Shared = SharedFiles.Config.Sync;
         /// <summary>Holds one row per dictation from every device: numbers only, never text.</summary>
-        public const string TableName = "murmur_dictations";
+        public static readonly string DictationsTable = Shared.DictationsTable;
+        /// <summary>Holds every device's vocabulary terms, removed ones kept as markers.</summary>
+        public static readonly string VocabularyTable = Shared.VocabularyTable;
         /// <summary>Neon's HTTPS SQL endpoint lives at this path on the database host.</summary>
         public const string EndpointPath = "/sql";
         public const string ConnectionHeader = "Neon-Connection-String";
