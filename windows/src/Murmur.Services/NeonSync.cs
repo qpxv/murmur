@@ -32,10 +32,11 @@ public static class SyncFailures
 }
 
 /// <summary>
-/// Talks to the user's Neon database over its HTTPS SQL endpoint to share dictation stats between
-/// devices (same table as the Mac). Sends numbers only; logs status and timing, never the URL.
+/// Talks to the user's Neon database over its HTTPS SQL endpoint to share dictation stats and the
+/// vocabulary between devices (same tables as the Mac). Stats go up as numbers only; logs status and
+/// timing, never the URL or a term.
 /// </summary>
-public sealed class StatsSync(string connectionString)
+public sealed class NeonSync(string connectionString)
 {
     private const string Category = "sync";
     private static readonly HttpClient Http = new() { Timeout = AppConstants.Sync.RequestTimeout };
@@ -56,6 +57,25 @@ public sealed class StatsSync(string connectionString)
             return (null, failure);
         }
         return NeonSql.Summaries(body) is { } summaries ? (summaries, null) : (null, SyncFailure.UnreadableResponse);
+    }
+
+    /// <summary>The sync for the database URL saved in the Credential Manager, or <c>null</c> when none is set up.</summary>
+    public static NeonSync? FromCredentials() =>
+        CredentialStore.Read(AppConstants.Credentials.NeonTarget) is { Length: > 0 } url ? new NeonSync(url) : null;
+
+    /// <summary>Pushes this device's vocabulary changes (creating the table on first use). Returns <c>null</c> on success.</summary>
+    public async Task<SyncFailure?> PushVocabularyAsync(VocabularySync.Changes changes) =>
+        (await SendAsync(NeonSql.VocabularyPushBody(changes), $"vocabulary push +{changes.Added.Count} -{changes.Removed.Count}")).Failure;
+
+    /// <summary>Every term in the shared vocabulary, removed ones included, or why it couldn't be read.</summary>
+    public async Task<(IReadOnlyList<NeonSql.VocabularyRow>? Rows, SyncFailure? Failure)> FetchVocabularyAsync()
+    {
+        var (body, failure) = await SendAsync(NeonSql.VocabularyFetchBody(), "vocabulary fetch");
+        if (body is null)
+        {
+            return (null, failure);
+        }
+        return NeonSql.VocabularyRows(body) is { } rows ? (rows, null) : (null, SyncFailure.UnreadableResponse);
     }
 
     private async Task<(string? Body, SyncFailure? Failure)> SendAsync(string body, string label)

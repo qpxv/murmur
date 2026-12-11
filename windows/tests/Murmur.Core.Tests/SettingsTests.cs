@@ -11,6 +11,7 @@ public class SettingsTests
             IsMicBoostEnabled = false,
             InputDeviceId = "{0.0.1.00000000}.{mia-headset}",
             Vocabulary = ["Murmur"],
+            SyncedVocabulary = ["Murmur", "Neon"],
             OverlayPosition = OverlayPosition.TopRight,
             IsCleanupEnabled = false,
             Cleanup = CleanupOptions.Defaults with { Style = CleanupStyle.Casual, RemovesStutters = false },
@@ -45,6 +46,14 @@ public class SettingsTests
         Assert.Equal(Hotkey.CapsLock, settings?.Hotkey);
         Assert.Equal(DictationLanguage.English, settings?.Language);
         Assert.True(settings?.IsScreenContextEnabled);
+        Assert.Null(settings?.SyncedVocabulary);
+    }
+
+    [Fact]
+    public void Synced_vocabulary_is_part_of_equality()
+    {
+        Assert.NotEqual(Settings.Defaults, Settings.Defaults with { SyncedVocabulary = [] });
+        Assert.Equal(Settings.Defaults with { SyncedVocabulary = ["Neon"] }, Settings.Defaults with { SyncedVocabulary = ["Neon"] });
     }
 
     [Fact]

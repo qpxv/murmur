@@ -16,6 +16,12 @@ public sealed record Settings
     public IReadOnlyList<string> Vocabulary { get; init; } =
         ["Claude", "Claude Code", "Anthropic", "Opus", "Sonnet", "Haiku", "cmux", "SwiftUI"];
 
+    /// <summary>
+    /// The vocabulary as of the last sync with the user's database; <c>null</c> before the first one.
+    /// Not shown anywhere: a sync compares against it to know what changed on this device.
+    /// </summary>
+    public IReadOnlyList<string>? SyncedVocabulary { get; init; }
+
     /// <summary>Where the overlay pill sits on screen.</summary>
     public OverlayPosition OverlayPosition { get; init; } = OverlayPosition.BottomCenter;
 
@@ -62,6 +68,7 @@ public sealed record Settings
         && IsMicBoostEnabled == other.IsMicBoostEnabled
         && InputDeviceId == other.InputDeviceId
         && Vocabulary.SequenceEqual(other.Vocabulary)
+        && (SyncedVocabulary is null ? other.SyncedVocabulary is null : other.SyncedVocabulary?.SequenceEqual(SyncedVocabulary) == true)
         && OverlayPosition == other.OverlayPosition
         && IsCleanupEnabled == other.IsCleanupEnabled
         && Cleanup == other.Cleanup

@@ -45,6 +45,7 @@ public static class KeysPane
             test.IsEnabled = false;
             status.Content = Ui.Secondary("Testing…");
             await services.Sync.TestConnectionAsync();
+            await services.VocabularySync.SyncAsync();
             status.Content = StatusText(services.Sync.Status);
             test.IsEnabled = true;
         };

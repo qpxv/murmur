@@ -52,7 +52,7 @@ public sealed class StatsSyncController(HistoryStore history, SettingsStore sett
     /// </summary>
     public async Task UploadPendingAsync()
     {
-        if (_isUploading || MakeSync() is not { } sync)
+        if (_isUploading || NeonSync.FromCredentials() is not { } sync)
         {
             return;
         }
@@ -86,7 +86,7 @@ public sealed class StatsSyncController(HistoryStore history, SettingsStore sett
     /// <summary>Uploads what's pending, then loads every device's numbers.</summary>
     public async Task RefreshAsync()
     {
-        if (MakeSync() is not { } sync)
+        if (NeonSync.FromCredentials() is not { } sync)
         {
             SharedSummaries = null;
             SetStatus(SyncStatus.NotConfigured);
@@ -106,7 +106,7 @@ public sealed class StatsSyncController(HistoryStore history, SettingsStore sett
     /// <summary>Checks the database URL (creating the table if needed), then syncs.</summary>
     public async Task TestConnectionAsync()
     {
-        if (MakeSync() is not { } sync)
+        if (NeonSync.FromCredentials() is not { } sync)
         {
             SetStatus(SyncStatus.NotConfigured);
             return;
@@ -118,9 +118,6 @@ public sealed class StatsSyncController(HistoryStore history, SettingsStore sett
         }
         await RefreshAsync();
     }
-
-    private static StatsSync? MakeSync() =>
-        CredentialStore.Read(AppConstants.Credentials.NeonTarget) is { } url ? new StatsSync(url) : null;
 
     private void SetStatus(SyncStatus status)
     {

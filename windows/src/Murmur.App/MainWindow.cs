@@ -87,6 +87,11 @@ public sealed class MainWindow : Window
             // fetches every device's numbers; the pane re-renders when they arrive
             _ = _services.Sync.RefreshAsync();
         }
+        if (pane == Pane.Vocabulary)
+        {
+            // terms from the other devices; the pane refreshes its own list, keeping a half-typed term
+            _ = _services.VocabularySync.SyncAsync();
+        }
     }
 
     private void OnDataChanged(object? sender, EventArgs e)

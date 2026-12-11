@@ -51,6 +51,7 @@ public sealed partial class MurmurApp : Application, IDisposable
         var settings = new SettingsStore();
         var history = new HistoryStore();
         var sync = new StatsSyncController(history, settings);
+        var vocabularySync = new VocabularySyncController(settings);
         var dictation = new DictationController(settings, Dispatcher);
         var pill = new PillWindow(settings);
         var tray = new TrayIcon(
@@ -59,7 +60,7 @@ public sealed partial class MurmurApp : Application, IDisposable
             checkForUpdates: CheckForUpdates,
             copyDiagnostics: CopyDiagnostics,
             quit: Shutdown);
-        _services = new AppServices(settings, dictation, history, sync, Navigate: _ => { }, CopyDiagnostics, CheckForUpdates);
+        _services = new AppServices(settings, dictation, history, sync, vocabularySync, Navigate: _ => { }, CopyDiagnostics, CheckForUpdates);
         _dictation = dictation;
         _tray = tray;
 
@@ -71,6 +72,7 @@ public sealed partial class MurmurApp : Application, IDisposable
             history.Record(delivered.Transcript, delivered.SpeakingSeconds, delivered.AppName, settings.Current.IsHistoryEnabled);
             // in the background: the paste already happened, sync never holds it up
             _ = sync.UploadPendingAsync();
+            _ = vocabularySync.SyncAsync();
         };
         pill.Show();
 
@@ -83,6 +85,8 @@ public sealed partial class MurmurApp : Application, IDisposable
         }
         // dictations made while offline go up now
         _ = sync.UploadPendingAsync();
+        // terms added on another device while this pc was off
+        _ = vocabularySync.SyncAsync();
         // first start: nothing works without a deepgram key, so show where it goes
         if (!CredentialStore.Contains(AppConstants.Credentials.DeepgramTarget))
         {
