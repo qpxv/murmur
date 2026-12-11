@@ -8,6 +8,7 @@ struct SettingsTests {
         settings.isMicBoostEnabled = false
         settings.inputDeviceUID = "BuiltInMicrophoneDevice"
         settings.vocabulary = ["Murmur"]
+        settings.syncedVocabulary = ["Murmur", "Neon"]
         settings.overlayPosition = .topRight
         settings.isCleanupEnabled = false
         settings.cleanup.style = .casual
@@ -31,6 +32,7 @@ struct SettingsTests {
         #expect(settings.hotkey == .function)
         #expect(settings.language == .english)
         #expect(settings.isScreenContextEnabled)
+        #expect(settings.syncedVocabulary == nil)
     }
 
     @Test func addsTrimmedNewTerm() {

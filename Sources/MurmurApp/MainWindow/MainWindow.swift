@@ -11,6 +11,7 @@ struct MainWindow: View {
     @Bindable var settingsStore: SettingsStore
     let historyStore: HistoryStore
     let statsSync: StatsSyncController
+    let vocabularySync: VocabularySyncController
     @State private var selection: Pane? = .home
 
     var body: some View {
@@ -36,11 +37,11 @@ struct MainWindow: View {
         switch pane {
         case .home: HomePane(settingsStore: settingsStore, statsSync: statsSync)
         case .history: HistoryPane(settingsStore: settingsStore, historyStore: historyStore)
-        case .vocabulary: VocabularyPane(settingsStore: settingsStore)
+        case .vocabulary: VocabularyPane(settingsStore: settingsStore, vocabularySync: vocabularySync)
         case .cleanup: CleanupPane(settingsStore: settingsStore, selection: $selection)
         case .audio: AudioPane(settingsStore: settingsStore)
         case .overlay: OverlayPane(dictation: dictation, settingsStore: settingsStore)
-        case .keys: KeysPane(settingsStore: settingsStore, statsSync: statsSync)
+        case .keys: KeysPane(settingsStore: settingsStore, statsSync: statsSync, vocabularySync: vocabularySync)
         }
     }
 }

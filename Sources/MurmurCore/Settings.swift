@@ -9,6 +9,9 @@ public struct Settings: Codable, Equatable, Sendable {
     public var inputDeviceUID: String?
     /// Terms that must be spelled exactly like this (sent to speech-to-text and cleanup).
     public var vocabulary: [String]
+    /// The vocabulary as of the last sync with the user's database; `nil` before the first one.
+    /// Not shown anywhere: a sync compares against it to know what changed on this device.
+    public var syncedVocabulary: [String]?
     /// Where the overlay pill sits on screen.
     public var overlayPosition: OverlayPosition
     /// Let Claude fix misheard words and punctuation before pasting.
@@ -32,6 +35,7 @@ public struct Settings: Codable, Equatable, Sendable {
         isMicBoostEnabled: true,
         inputDeviceUID: nil,
         vocabulary: ["Claude", "Claude Code", "Anthropic", "Opus", "Sonnet", "Haiku", "cmux", "SwiftUI"],
+        syncedVocabulary: nil,
         overlayPosition: .bottomCenter,
         isCleanupEnabled: true,
         cleanup: .defaults,
@@ -47,6 +51,7 @@ public struct Settings: Codable, Equatable, Sendable {
         isMicBoostEnabled: Bool,
         inputDeviceUID: String?,
         vocabulary: [String],
+        syncedVocabulary: [String]?,
         overlayPosition: OverlayPosition,
         isCleanupEnabled: Bool,
         cleanup: CleanupOptions,
@@ -60,6 +65,7 @@ public struct Settings: Codable, Equatable, Sendable {
         self.isMicBoostEnabled = isMicBoostEnabled
         self.inputDeviceUID = inputDeviceUID
         self.vocabulary = vocabulary
+        self.syncedVocabulary = syncedVocabulary
         self.overlayPosition = overlayPosition
         self.isCleanupEnabled = isCleanupEnabled
         self.cleanup = cleanup
@@ -79,6 +85,7 @@ public struct Settings: Codable, Equatable, Sendable {
             try container.decodeIfPresent(Bool.self, forKey: .isMicBoostEnabled) ?? fallback.isMicBoostEnabled
         inputDeviceUID = try container.decodeIfPresent(String.self, forKey: .inputDeviceUID)
         vocabulary = try container.decodeIfPresent([String].self, forKey: .vocabulary) ?? fallback.vocabulary
+        syncedVocabulary = try container.decodeIfPresent([String].self, forKey: .syncedVocabulary)
         overlayPosition =
             try container.decodeIfPresent(OverlayPosition.self, forKey: .overlayPosition)
             ?? fallback.overlayPosition

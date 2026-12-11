@@ -13,7 +13,7 @@ final class StatsSyncController {
     enum Status: Equatable {
         case notConfigured
         case synced(at: Date)
-        case failed(StatsSync.Failure)
+        case failed(NeonSync.Failure)
     }
 
     private(set) var status: Status = .notConfigured
@@ -39,7 +39,7 @@ final class StatsSyncController {
     /// Uploads this Mac's dictations the database doesn't have yet. Failures just leave them
     /// pending for the next attempt; dictation itself never waits on this.
     func uploadPending() async {
-        guard !isUploading, let sync = makeSync() else { return }
+        guard !isUploading, let sync = NeonSync.fromKeychain() else { return }
         let rows = historyStore.pendingSyncRows(device: deviceName)
         guard !rows.isEmpty else { return }
         isUploading = true
@@ -56,7 +56,7 @@ final class StatsSyncController {
 
     /// Uploads what's pending, then loads every device's numbers.
     func refresh() async {
-        guard let sync = makeSync() else {
+        guard let sync = NeonSync.fromKeychain() else {
             status = .notConfigured
             sharedSummaries = nil
             return
@@ -72,7 +72,7 @@ final class StatsSyncController {
 
     /// Checks the database URL (creating the table if needed), then syncs.
     func testConnection() async {
-        guard let sync = makeSync() else {
+        guard let sync = NeonSync.fromKeychain() else {
             status = .notConfigured
             return
         }
@@ -91,18 +91,13 @@ final class StatsSyncController {
         return (SCDynamicStoreCopyComputerName(nil, nil) as String?) ?? "Mac"
     }
 
-    private func makeSync() -> StatsSync? {
-        guard let url = Keychain.read(account: AppConstants.Keychain.neonAccount), !url.isEmpty else { return nil }
-        return StatsSync(databaseURL: url)
-    }
-
     private static func summary(of row: NeonSQL.Row) -> DictationSummary {
         DictationSummary(date: row.date, wordCount: row.wordCount, speakingSeconds: row.speakingSeconds)
     }
 }
 
-extension StatsSync.Failure {
-    /// What the user sees in Home and Keys.
+extension NeonSync.Failure {
+    /// What the user sees in Home, Keys and Vocabulary.
     var message: String {
         switch self {
         case .invalidDatabaseURL: "That isn't a Postgres connection string"

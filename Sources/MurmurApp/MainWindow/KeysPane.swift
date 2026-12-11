@@ -7,6 +7,7 @@ import SwiftUI
 struct KeysPane: View {
     @Bindable var settingsStore: SettingsStore
     let statsSync: StatsSyncController
+    let vocabularySync: VocabularySyncController
     // permissions change in System Settings, not here: re-read them whenever Murmur comes back to the front
     @State private var refreshCount = 0
     @State private var isTesting = false
@@ -88,6 +89,7 @@ struct KeysPane: View {
                     isTesting = true
                     Task {
                         await statsSync.testConnection()
+                        await vocabularySync.sync()
                         isTesting = false
                     }
                 }

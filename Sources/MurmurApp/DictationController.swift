@@ -20,7 +20,8 @@ final class DictationController {
 
     @ObservationIgnored private let settingsStore: SettingsStore
     @ObservationIgnored private let historyStore: HistoryStore
-    @ObservationIgnored private let statsSync: StatsSyncController
+    // runs after each paste: the syncs, in the background
+    @ObservationIgnored private let afterDelivery: @MainActor () -> Void
     @ObservationIgnored private let micGain = MicGain()
     @ObservationIgnored private let audio = AudioCapture()
     @ObservationIgnored private var gesture = HotkeyGesture()
@@ -34,10 +35,10 @@ final class DictationController {
     @ObservationIgnored private var accessibilityObserver: (any NSObjectProtocol)?
     @ObservationIgnored private let logger = Logger(subsystem: Log.subsystem, category: "dictation")
 
-    init(settingsStore: SettingsStore, historyStore: HistoryStore, statsSync: StatsSyncController) {
+    init(settingsStore: SettingsStore, historyStore: HistoryStore, afterDelivery: @escaping @MainActor () -> Void) {
         self.settingsStore = settingsStore
         self.historyStore = historyStore
-        self.statsSync = statsSync
+        self.afterDelivery = afterDelivery
     }
 
     /// Called once at launch: undo a mic boost a crash left behind, ask for permissions,
@@ -250,8 +251,7 @@ final class DictationController {
             appName: NSWorkspace.shared.frontmostApplication?.localizedName,
             keepsText: settingsStore.settings.isHistoryEnabled
         )
-        // in the background: the paste already happened, sync never holds it up
-        Task { await statsSync.uploadPending() }
+        afterDelivery()
         if outcome == .copiedToClipboard {
             await Notifier.post(title: UserMessages.copiedTitle, body: UserMessages.copiedBody)
         }

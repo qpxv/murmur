@@ -15,7 +15,8 @@ struct MurmurApp: App {
                 dictation: appDelegate.dictation,
                 settingsStore: appDelegate.settingsStore,
                 historyStore: appDelegate.historyStore,
-                statsSync: appDelegate.statsSync
+                statsSync: appDelegate.statsSync,
+                vocabularySync: appDelegate.vocabularySync
             )
         }
         .modelContainer(appDelegate.historyStore.container)
@@ -30,6 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let settingsStore: SettingsStore
     let historyStore: HistoryStore
     let statsSync: StatsSyncController
+    let vocabularySync: VocabularySyncController
     let dictation: DictationController
     private var overlay: OverlayPanelController?
 
@@ -37,14 +39,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let settingsStore = SettingsStore()
         let historyStore = HistoryStore()
         let statsSync = StatsSyncController(historyStore: historyStore, settingsStore: settingsStore)
+        let vocabularySync = VocabularySyncController(settingsStore: settingsStore)
         self.settingsStore = settingsStore
         self.historyStore = historyStore
         self.statsSync = statsSync
-        self.dictation = DictationController(
-            settingsStore: settingsStore,
-            historyStore: historyStore,
-            statsSync: statsSync
-        )
+        self.vocabularySync = vocabularySync
+        self.dictation = DictationController(settingsStore: settingsStore, historyStore: historyStore) {
+            // in the background: the paste already happened, sync never holds it up
+            Task { await statsSync.uploadPending() }
+            Task { await vocabularySync.sync() }
+        }
         super.init()
     }
 
@@ -54,6 +58,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { await Notifier.requestAuthorization() }
         // dictations made while offline go up now
         Task { await statsSync.uploadPending() }
+        // terms added on another device while this mac was off
+        Task { await vocabularySync.sync() }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
