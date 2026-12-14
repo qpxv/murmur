@@ -24,7 +24,7 @@ public final class HotkeyMonitor {
     public typealias RecordingCompletion = @MainActor (HotkeyRecording) -> Void
 
     /// The key to watch. Changing it forgets a press in progress.
-    public var hotkey: Hotkey = .function {
+    public var hotkey: Hotkey = .default {
         didSet {
             let hotkey = hotkey
             eventTap.state.withLock { $0.change(hotkey: hotkey) }
@@ -112,7 +112,7 @@ private enum TapOutput: Sendable {
 /// Everything the tap thread decides with. The main actor changes it only through the lock.
 private struct TapState {
     var port: CFMachPort?
-    var hotkey: Hotkey = .function
+    var hotkey: Hotkey = .default
     var isRecording = false
     var recorder: HotkeyRecorder?
     private var isHotkeyDown = false

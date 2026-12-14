@@ -29,10 +29,15 @@ struct SettingsTests {
         var expected = Settings.defaults
         expected.isMicBoostEnabled = false
         #expect(settings == expected)
-        #expect(settings.hotkey == .function)
+        #expect(settings.hotkey == Hotkey(keyCode: Hotkey.KeyCode.rightShift))
         #expect(settings.language == .english)
         #expect(settings.isScreenContextEnabled)
         #expect(settings.syncedVocabulary == nil)
+    }
+
+    @Test func savedFnStaysFnAfterTheDefaultChanged() throws {
+        let saved = Data(#"{"hotkey": {"keyCode": 63}}"#.utf8)
+        #expect(try JSONDecoder().decode(Settings.self, from: saved).hotkey == .function)
     }
 
     @Test func addsTrimmedNewTerm() {

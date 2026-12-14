@@ -52,10 +52,10 @@ struct OverlayPane: View {
                     .foregroundStyle(isRecording ? .secondary : .primary)
                 Button(isRecording ? "Cancel" : "Record…", action: toggleRecording)
                     .disabled(!dictation.isHotkeyActive)
-                if hotkey != .function && !isRecording {
+                if hotkey != .default && !isRecording {
                     Button("Reset") {
                         rejection = nil
-                        dictation.changeHotkey(to: .function)
+                        dictation.changeHotkey(to: .default)
                     }
                 }
             }

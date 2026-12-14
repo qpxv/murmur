@@ -15,8 +15,9 @@ Murmur works on the Mac (see `README.md` and `CLAUDE.md`). The user wants the sa
 their Windows work laptop, as a downloadable `.exe`.
 
 Swift doesn't run on Windows, so this is a second app with the same behaviour. Decided with the user:
-- **Caps Lock** is the default hotkey (any single key can be recorded instead, see CLAUDE.md). Windows can't see fn (laptop keyboards handle it in firmware): hold
-  Caps Lock to talk, Caps Lock + space locks, Caps Lock stops a locked recording.
+- **Right Shift** is the default hotkey, on the Mac too (any single key can be recorded instead, see
+  CLAUDE.md). Windows can't see fn (laptop keyboards handle it in firmware), and Caps Lock was the
+  first default: hold the key to talk, key + space locks, the key stops a locked recording.
 - **Same repo**, in a `windows/` folder.
 - Whether IT allows unsigned `.exe` files and sending speech to Deepgram/Anthropic is the user's to
   check. Build anyway.
@@ -72,10 +73,10 @@ The layers point one way, `App → Services → Core`, as on the Mac, enforced b
 
 ## Windows-specific behaviour
 
-- **Hotkey:** a low-level keyboard hook (`WH_KEYBOARD_LL`) catches Caps Lock down/up and swallows
-  it, so Caps Lock never toggles (Shift still types capitals). Space is swallowed while Caps Lock is
-  held during a recording. Any other key held with Caps Lock cancels, and a short tap is ignored:
-  the same `HotkeyGesture` rules as the Mac.
+- **Hotkey:** a low-level keyboard hook (`WH_KEYBOARD_LL`, on its own thread) catches the dictation
+  key's down/up and swallows it. Space is swallowed while the key is held during a recording. Any
+  other key held with it cancels, and a short tap is ignored: the same `HotkeyGesture` rules as the
+  Mac.
 - **Pill:** a borderless, transparent, topmost window that never takes focus or clicks
   (`WS_EX_NOACTIVATE`, `WS_EX_TRANSPARENT`, `WS_EX_TOOLWINDOW`). The same black pill, voice bar, lock
   icon and 3×3 positions. It stays on top of other apps and visible during alt-tab.
@@ -126,7 +127,7 @@ The layers point one way, `App → Services → Core`, as on the Mac, enforced b
   Core tests mirror the Swift ones (gesture timing, chunk edges, assembly order, prompt building,
   stats across midnight/month in the local zone).
 - Per phase on the laptop: download the `.exe` from the Actions run or the Release, start it (if
-  SmartScreen warns: "More info → Run anyway"), then test Caps Lock hold/lock/cancel in Notepad,
+  SmartScreen warns: "More info → Run anyway"), then test hold/lock/cancel in Notepad,
   Teams/Outlook and a browser, the clipboard fallback with nothing focused, whispering, and a
   2-minute dictation for speed.
 - `README.md` gets a "Windows" section (download, first start, keys), and `CLAUDE.md` gets the

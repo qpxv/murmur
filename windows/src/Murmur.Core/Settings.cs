@@ -41,7 +41,7 @@ public sealed record Settings
     public string SyncDeviceName { get; init; } = "";
 
     /// <summary>The key that dictates while held.</summary>
-    public Hotkey Hotkey { get; init; } = Hotkey.CapsLock;
+    public Hotkey Hotkey { get; init; } = Hotkey.Default;
 
     /// <summary>The language the user speaks.</summary>
     public DictationLanguage Language { get; init; } = DictationLanguage.English;

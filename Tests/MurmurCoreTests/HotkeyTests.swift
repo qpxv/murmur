@@ -82,6 +82,16 @@ struct HotkeyTests {
         #expect(rightCommand.removingModifier(from: flags) == [.maskCommand, leftCommandBit])
     }
 
+    @Test func heldRightShiftIsRemovedButLeftShiftStillTypesCapitals() {
+        // NX_DEVICELSHIFTKEYMASK and NX_DEVICERSHIFTKEYMASK
+        let leftShiftBit = CGEventFlags(rawValue: 0x02)
+        let rightShiftBit = CGEventFlags(rawValue: 0x04)
+        #expect(Hotkey.default.isTakenOver)
+        #expect(Hotkey.default.removingModifier(from: [.maskShift, rightShiftBit]) == [])
+        let bothShifts: CGEventFlags = [.maskShift, rightShiftBit, leftShiftBit]
+        #expect(Hotkey.default.removingModifier(from: bothShifts) == [.maskShift, leftShiftBit])
+    }
+
     @Test func fnIsNeverRemoved() {
         let flags: CGEventFlags = [.maskSecondaryFn]
         #expect(Hotkey.function.removingModifier(from: flags) == flags)

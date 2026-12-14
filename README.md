@@ -1,6 +1,6 @@
 # Murmur
 
-A personal macOS dictation app that lives in the menu bar. Hold **fn**, talk, let go, and the
+A personal macOS dictation app that lives in the menu bar. Hold **right Shift**, talk, let go, and the
 text appears wherever your cursor is: fast, accurate, and cleaned up by Claude. There is a
 [Windows version](#windows) too.
 
@@ -19,15 +19,17 @@ text appears wherever your cursor is: fast, accurate, and cleaned up by Claude. 
 
 | You do | What happens |
 |---|---|
-| Hold **fn** | Records while held, pastes on release |
-| Hold **fn**, press **space** | Locks recording, hands free |
-| **fn** (while locked) | Stops and pastes |
-| **fn** + any other key | Cancelled (it's a shortcut, not dictation) |
-| Tap **fn** briefly | Ignored |
+| Hold **right Shift** | Records while held, pastes on release |
+| Hold **right Shift**, press **space** | Locks recording, hands free |
+| **right Shift** (while locked) | Stops and pastes |
+| **right Shift** + any other key | Cancelled (it's a shortcut, not dictation) |
+| Tap **right Shift** briefly | Ignored |
 
-**fn** is the default dictation key. Any single key works instead: Murmur → **Shortcut & Overlay** →
-**Record…**, press the key (Escape cancels). That key then only dictates (fn is the exception: it
-keeps working for fn + arrows and the F-keys).
+**Right Shift** is the default dictation key on the Mac and on Windows (every keyboard has one), so
+the habit is the same everywhere. It then only dictates; capitals come from left Shift. Any single
+key works instead: Murmur → **Shortcut & Overlay** → **Record…**, press the key (Escape cancels);
+**Reset** goes back to right Shift. fn is the one key that keeps its own job too (fn + arrows, the
+F-keys).
 
 The black pill (top or bottom of the screen, your choice) shows the live voice bar while
 recording. Menu bar waveform → **Open Murmur…** (⌘,) opens the app window.
@@ -56,9 +58,10 @@ Written so you can hand it to Claude Code: *"set up Murmur from the README"*. St
 6. **Check and build:** `scripts/gates.sh` (must end with "all gates passed"), then
    `scripts/bundle.sh` and `open build/Murmur.app`.
 7. **Permissions (you):** allow Microphone and Notifications when asked. For Accessibility, open
-   System Settings → Privacy & Security → Accessibility → turn on **Murmur**. The fn hotkey
+   System Settings → Privacy & Security → Accessibility → turn on **Murmur**. The dictation key
    starts by itself once it's granted.
-8. **fn key (you):** System Settings → Keyboard → "Press 🌐 key to" → **Do Nothing**.
+8. **Only if you record fn as the dictation key (you):** System Settings → Keyboard → "Press 🌐 key
+   to" → **Do Nothing**.
 9. **API keys (you):** Open Murmur… → Keys & Permissions:
    - **Deepgram:** from https://console.deepgram.com (new accounts start with free credit).
    - **Claude:** from https://platform.claude.com. Link that Console organization to your Max
@@ -66,7 +69,7 @@ Written so you can hand it to Claude Code: *"set up Murmur from the README"*. St
 
    Keys are stored in the macOS Keychain, never in files. Click **Always Allow** when the
    Keychain asks.
-10. **Test:** hold fn in any text field and talk.
+10. **Test:** hold right Shift in any text field and talk.
 11. **Stats across devices (optional, you):** in https://console.neon.tech create a project (or
     reuse one), copy its connection string (`postgresql://…`) and paste it under Open Murmur… →
     Keys & Permissions → Stats Sync → **Test Connection**. Murmur creates its table itself.
@@ -75,21 +78,16 @@ Written so you can hand it to Claude Code: *"set up Murmur from the README"*. St
 
 ## Windows
 
-The same app for Windows (the work laptop), in [`windows/`](windows). **Caps Lock** takes fn's
-place, since Windows can't see fn:
+The same app for Windows (the work laptop), in [`windows/`](windows), with the same key and the
+same gestures as the Mac: hold **right Shift** to talk, right Shift + **space** locks, right Shift
+stops a locked recording, right Shift + another key cancels, a quick tap is ignored. Left Shift
+still types capitals.
 
-| You do | What happens |
-|---|---|
-| Hold **Caps Lock** | Records while held, pastes on release |
-| Hold **Caps Lock**, press **space** | Locks recording, hands free |
-| **Caps Lock** (while locked) | Stops and pastes |
-| **Caps Lock** + any other key | Cancelled |
-| Tap **Caps Lock** briefly | Ignored |
-
-Caps Lock no longer switches to capitals while Murmur runs (Shift still types them). If it's on,
-Murmur turns it off again on the next press. Don't want that? Pick another key: **Shortcut & Overlay**
-→ **Record…**, press any single key (right Ctrl, right Alt, F13, ...). That key then only dictates,
-and Caps Lock works normally again.
+While a Shift key dictates, Murmur turns off Windows' Sticky Keys and Filter Keys shortcuts (Shift
+five times, right Shift held 8 seconds) for as long as it runs, so a long dictation can't switch
+Filter Keys on. They come back when Murmur quits or you pick another key. Any single key works
+instead: **Shortcut & Overlay** → **Record…** (Caps Lock, right Ctrl, F13, ...); **Reset** goes back
+to right Shift.
 
 1. **Download:** GitHub (signed in, in the browser) → **Releases** → latest `windows-v…` →
    `Murmur.exe`. Builds between releases: **Actions** → latest **windows** run → **Murmur-windows**.
@@ -103,7 +101,7 @@ and Caps Lock works normally again.
    Murmur. The window opens on **Keys & Startup**.
 4. **Keys:** paste the Deepgram and Claude keys (and the Neon URL for shared stats). They go to the
    Windows Credential Manager, never into a file.
-5. **Test:** hold Caps Lock in Notepad and talk. With nothing focused, the text goes to the
+5. **Test:** hold right Shift in Notepad and talk. With nothing focused, the text goes to the
    clipboard and a tray message says so.
 6. **Something wrong?** Tray icon → **Copy diagnostics**, paste it into the chat. The log is at
    `%LOCALAPPDATA%\Murmur\murmur.log` (timings and errors, never your text or keys).

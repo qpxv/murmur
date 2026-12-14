@@ -10,8 +10,8 @@ owns architecture, quality and maintenance.
 
 ## Behaviour
 
-- **Dictation key** (`Settings.hotkey`, fn by default; Windows: Caps Lock) hold = push to talk,
-  release stops. **key + space** (while held) locks recording; the next press stops it. The space
+- **Dictation key** (`Settings.hotkey`, right Shift by default on both apps: every keyboard has one)
+  hold = push to talk, release stops. **key + space** (while held) locks recording; the next press stops it. The space
   is swallowed, never typed. Any single key can be recorded in Shortcut & Overlay (`HotkeyRecorder`:
   a modifier counts on release, a combination is rejected, Escape cancels, space can't be it). The
   chosen key is taken over completely: its events are swallowed and, for a modifier, its flag is
@@ -163,12 +163,16 @@ scripts/                 gates.sh, bundle.sh, make-icon.sh, create-signing-cert.
   self-contained `Murmur.exe` per push; a `windows-v*` tag matching `<Version>` makes a Release.
   The version lives once, in `Directory.Build.props`, so every assembly carries it.
   `.gitattributes` forces LF (the runner would check out CRLF and `dotnet format` fails).
-- **Hotkey:** `Settings.Hotkey` (a virtual key, Caps Lock by default) through a low-level keyboard
-  hook on the UI thread (`KeyboardHook`). The hook only decides and swallows; work is dispatched
-  after it returns (Windows drops slow hooks). The key is always swallowed (with right Alt, also
-  AltGr's made-up left Ctrl, scan code 0x21D); injected keys (our Ctrl+V) pass through. While Caps
-  Lock is the key, each release turns its toggle off again (the hook can't see keys while an admin
-  window has focus, so it can get switched on).
+- **Hotkey:** `Settings.Hotkey` (a virtual key, Right Shift by default) through a low-level keyboard
+  hook on its own thread (`KeyboardHook`, a bare `GetMessage` loop). The hook only decides and
+  swallows; work is dispatched to the UI thread. Every key on the pc waits for the hook, so on the UI
+  thread starting the mic stalled all typing (and Windows drops slow hooks). While a Shift key is the
+  dictation key, the Sticky Keys / Filter Keys shortcuts are turned off for the session
+  (`AccessibilityShortcuts`, only if the feature itself is off, restored on change and quit): Windows
+  runs them before any hook, and right Shift held 8 s turns Filter Keys on. The key is always
+  swallowed (with right Alt, also AltGr's made-up left Ctrl, scan code 0x21D); injected keys (our
+  Ctrl+V) pass through. While Caps Lock is the key, each release turns its toggle off again (the
+  hook can't see keys while an admin window has focus, so it can get switched on).
 - **Audio:** `WasapiRecorderBuilder` (NAudio 3; `WasapiCapture` is obsolete) in the device's mix
   format, converted to 16 kHz mono by NAudio's WDL resampler, not the engine's auto-convert.
 - **Paste:** UI Automation always off the UI thread (it deadlocks on our own windows otherwise).

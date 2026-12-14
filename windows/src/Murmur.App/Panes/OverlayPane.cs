@@ -50,10 +50,10 @@ public static class OverlayPane
             var reset = Ui.Button("Reset", () =>
             {
                 rejection = null;
-                services.Dictation.ChangeHotkey(Hotkey.CapsLock);
+                services.Dictation.ChangeHotkey(Hotkey.Default);
                 Refresh();
             });
-            reset.Visibility = hotkey == Hotkey.CapsLock || isRecording ? Visibility.Collapsed : Visibility.Visible;
+            reset.Visibility = hotkey == Hotkey.Default || isRecording ? Visibility.Collapsed : Visibility.Visible;
             UIElement current = isRecording ? Ui.Secondary("Press a key…") : Ui.Text(name);
             UIElement[] parts = rejection is null ? [current, record, reset] : [Ui.Caution(rejection), current, record, reset];
             UIElement keyControls = Ui.Horizontal(Theme.Window.RowSpacing, parts);

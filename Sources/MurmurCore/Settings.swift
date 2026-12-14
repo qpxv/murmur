@@ -42,7 +42,7 @@ public struct Settings: Codable, Equatable, Sendable {
         typingWordsPerMinute: 100,
         isHistoryEnabled: true,
         syncDeviceName: "",
-        hotkey: .function,
+        hotkey: .default,
         language: .english,
         isScreenContextEnabled: true
     )

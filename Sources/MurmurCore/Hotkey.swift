@@ -1,7 +1,8 @@
 import CoreGraphics
 import Foundation
 
-/// The one key that dictates. Any single key the user recorded; fn by default.
+/// The one key that dictates. Any single key the user recorded; right shift by default (every
+/// keyboard has one, on every system, so it's the same key as on Windows).
 /// Stored as the macOS virtual key code, the same number the event tap reports.
 public struct Hotkey: Codable, Hashable, Sendable {
     public let keyCode: UInt16
@@ -9,6 +10,8 @@ public struct Hotkey: Codable, Hashable, Sendable {
     public init(keyCode: UInt16) {
         self.keyCode = keyCode
     }
+
+    public static let `default` = Self(keyCode: KeyCode.rightShift)
 
     public static let function = Self(keyCode: KeyCode.function)
 

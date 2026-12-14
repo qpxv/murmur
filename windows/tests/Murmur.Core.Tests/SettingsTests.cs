@@ -43,7 +43,7 @@ public class SettingsTests
             Cleanup = CleanupOptions.Defaults with { Style = CleanupStyle.Formal },
         };
         Assert.Equal(expected, settings);
-        Assert.Equal(Hotkey.CapsLock, settings?.Hotkey);
+        Assert.Equal(new Hotkey(VirtualKeys.RightShift), settings?.Hotkey);
         Assert.Equal(DictationLanguage.English, settings?.Language);
         Assert.True(settings?.IsScreenContextEnabled);
         Assert.Null(settings?.SyncedVocabulary);
@@ -55,6 +55,10 @@ public class SettingsTests
         Assert.NotEqual(Settings.Defaults, Settings.Defaults with { SyncedVocabulary = [] });
         Assert.Equal(Settings.Defaults with { SyncedVocabulary = ["Neon"] }, Settings.Defaults with { SyncedVocabulary = ["Neon"] });
     }
+
+    [Fact]
+    public void Saved_caps_lock_stays_caps_lock_after_the_default_changed() =>
+        Assert.Equal(Hotkey.CapsLock, SettingsJson.Decode("""{"hotkey": {"virtualKey": 20}}""")?.Hotkey);
 
     [Fact]
     public void Unreadable_file_is_null() => Assert.Null(SettingsJson.Decode("not json"));
