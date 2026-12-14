@@ -16,11 +16,15 @@ public sealed class DictationController : IDisposable
     private readonly SettingsStore _settings;
     private readonly Dispatcher _dispatcher;
     private readonly HotkeyGesture _gesture = new();
+    // the gesture is fed on the keyboard hook's thread and reset on the ui thread
+    private readonly Lock _gestureGate = new();
     private readonly AudioCapture _audio = new();
     private readonly MicBoost _micBoost = new();
     private readonly KeyboardHook _hook;
     private readonly float[] _levels = new float[AppConstants.Overlay.VoiceBarCount];
     private ActiveDictation? _active;
+    // read by the keyboard hook's thread too
+    private volatile DictationState _state = DictationState.Idle;
     private CachedCleaner? _cleaner;
     private DispatcherTimer? _errorReset;
     // audio blocks of the current recording, logged on stop: 0 means the mic delivered nothing
@@ -38,7 +42,7 @@ public sealed class DictationController : IDisposable
         _hook = new KeyboardHook(Handle);
     }
 
-    public DictationState State { get; private set; } = DictationState.Idle;
+    public DictationState State => _state;
 
     public bool IsHotkeyActive => _hook.IsActive;
 
@@ -108,16 +112,20 @@ public sealed class DictationController : IDisposable
         _cleaner?.Cleaner.Dispose();
     }
 
-    // runs inside the keyboard hook: decide quickly, do the work after the hook has returned
+    // runs on the keyboard hook's thread: decide quickly, the work happens on the ui thread
     private bool Handle(KeyboardHook.KeyEvent keyEvent, TimeSpan time)
     {
-        var action = keyEvent switch
+        HotkeyAction action;
+        lock (_gestureGate)
         {
-            KeyboardHook.KeyEvent.HotkeyDown => _gesture.HotkeyDown(time),
-            KeyboardHook.KeyEvent.HotkeyUp => _gesture.HotkeyUp(time),
-            KeyboardHook.KeyEvent.Space => _gesture.SpaceDown(),
-            _ => _gesture.OtherKeyDown(),
-        };
+            action = keyEvent switch
+            {
+                KeyboardHook.KeyEvent.HotkeyDown => _gesture.HotkeyDown(time),
+                KeyboardHook.KeyEvent.HotkeyUp => _gesture.HotkeyUp(time),
+                KeyboardHook.KeyEvent.Space => _gesture.SpaceDown(),
+                _ => _gesture.OtherKeyDown(),
+            };
+        }
         if (action != HotkeyAction.None)
         {
             _dispatcher.BeginInvoke(() => Perform(action));
@@ -152,7 +160,7 @@ public sealed class DictationController : IDisposable
         if (State.Applying(HotkeyAction.Start) == State)
         {
             // still finishing the previous dictation
-            _gesture.Reset();
+            ResetGesture();
             return;
         }
         if (CredentialStore.Read(AppConstants.Credentials.DeepgramTarget) is not { } apiKey)
@@ -329,10 +337,18 @@ public sealed class DictationController : IDisposable
             _ = DisposeWhenDoneAsync(active);
         }
         _active = null;
-        _gesture.Reset();
+        ResetGesture();
         if (State.IsRecording)
         {
             SetState(State.Applying(HotkeyAction.Cancel));
+        }
+    }
+
+    private void ResetGesture()
+    {
+        lock (_gestureGate)
+        {
+            _gesture.Reset();
         }
     }
 
@@ -404,7 +420,7 @@ public sealed class DictationController : IDisposable
         {
             return;
         }
-        State = state;
+        _state = state;
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 

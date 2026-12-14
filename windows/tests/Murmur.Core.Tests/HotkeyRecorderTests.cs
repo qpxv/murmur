@@ -27,6 +27,32 @@ public class HotkeyRecorderTests
     }
 
     [Fact]
+    public void Right_shift_is_recorded_on_its_release()
+    {
+        var recorder = new HotkeyRecorder();
+        Assert.Equal(HotkeyRecording.Waiting, recorder.KeyDown(VirtualKeys.RightShift));
+        Assert.Equal(HotkeyRecording.Waiting, recorder.KeyDown(VirtualKeys.RightShift));
+        Assert.Equal(HotkeyRecording.Recorded(Hotkey.Default), recorder.KeyUp(VirtualKeys.RightShift));
+    }
+
+    [Fact]
+    public void Right_shift_plus_letter_is_a_combination()
+    {
+        var recorder = new HotkeyRecorder();
+        recorder.KeyDown(VirtualKeys.RightShift);
+        Assert.Equal(HotkeyRecording.Rejected(HotkeyRejection.Combination), recorder.KeyDown(LetterF));
+    }
+
+    [Fact]
+    public void Only_shift_keys_are_shift()
+    {
+        Assert.True(Hotkey.Default.IsShift);
+        Assert.True(new Hotkey(VirtualKeys.LeftShift).IsShift);
+        Assert.False(Hotkey.CapsLock.IsShift);
+        Assert.False(new Hotkey(RightControl).IsShift);
+    }
+
+    [Fact]
     public void Modifier_plus_key_is_a_combination()
     {
         var recorder = new HotkeyRecorder();
