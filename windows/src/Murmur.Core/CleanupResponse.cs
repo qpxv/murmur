@@ -7,10 +7,12 @@ namespace Murmur.Core;
 public static class CleanupResponse
 {
     public const string EndTurn = "end_turn";
+    private const string OpenTag = "<cleaned>";
+    private const string CloseTag = "</cleaned>";
 
     /// <summary>
     /// The cleaned text, or <c>null</c> when the model didn't finish normally (refusal, cut off)
-    /// or returned nothing, in which case the caller keeps the raw text.
+    /// or returned no tagged text, in which case the caller keeps the raw text.
     /// </summary>
     public static string? CleanedText(string? stopReason, IEnumerable<string> textBlocks)
     {
@@ -18,7 +20,24 @@ public static class CleanupResponse
         {
             return null;
         }
-        var text = string.Concat(textBlocks).Trim();
+        return TaggedText(string.Concat(textBlocks));
+    }
+
+    // the model sometimes thinks out loud before (or between) its answers, so only the last tagged
+    // text counts. no tags means we can't tell text from thoughts
+    private static string? TaggedText(string answer)
+    {
+        var close = answer.LastIndexOf(CloseTag, StringComparison.Ordinal);
+        if (close < 0)
+        {
+            return null;
+        }
+        var open = answer[..close].LastIndexOf(OpenTag, StringComparison.Ordinal);
+        if (open < 0)
+        {
+            return null;
+        }
+        var text = answer[(open + OpenTag.Length)..close].Trim();
         return text.Length == 0 ? null : text;
     }
 }

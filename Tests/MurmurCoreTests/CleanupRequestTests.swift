@@ -54,10 +54,28 @@ struct CleanupRequestTests {
 
     @Test func endTurnReturnsJoinedTextBlocksOnly() {
         let json = """
-            {"content":[{"type":"thinking","thinking":""},{"type":"text","text":" Open Claude Code. "}],
+            {"content":[{"type":"thinking","thinking":""},
+             {"type":"text","text":"<cleaned> Open Claude"},{"type":"text","text":" Code. </cleaned>"}],
              "stop_reason":"end_turn"}
             """
         #expect(AnthropicMessages.cleanedText(from: Data(json.utf8)) == "Open Claude Code.")
+    }
+
+    @Test func thoughtsAroundTheTagsNeverReachTheText() {
+        let json = """
+            {"content":[{"type":"text","text":"Wait, <cleaned>but, Yeah</cleaned> no. "},
+             {"type":"text","text":"<cleaned>but, yeah</cleaned> done"}],
+             "stop_reason":"end_turn"}
+            """
+        #expect(AnthropicMessages.cleanedText(from: Data(json.utf8)) == "but, yeah")
+    }
+
+    @Test(arguments: ["but, yeah", "<cleaned>but, yeah", "<cleaned> </cleaned>"])
+    func answerWithoutTaggedTextKeepsRawText(answer: String) {
+        let json = """
+            {"content":[{"type":"text","text":"\(answer)"}],"stop_reason":"end_turn"}
+            """
+        #expect(AnthropicMessages.cleanedText(from: Data(json.utf8)) == nil)
     }
 
     @Test(arguments: ["refusal", "max_tokens"])

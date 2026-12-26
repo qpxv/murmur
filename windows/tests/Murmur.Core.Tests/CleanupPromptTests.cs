@@ -71,7 +71,7 @@ public class CleanupPromptTests
         Assert.Contains("\n\nMake these fixes:\n- Correct words", prompt);
         Assert.Contains("as they are.\n- Fix punctuation", prompt);
         Assert.StartsWith("You clean up dictated text.", prompt, StringComparison.Ordinal);
-        Assert.EndsWith("\n\nReturn only the cleaned text, with no preamble, quotes or notes.", prompt, StringComparison.Ordinal);
+        Assert.EndsWith("or thoughts about how to clean it.", prompt, StringComparison.Ordinal);
     }
 
     [Fact]

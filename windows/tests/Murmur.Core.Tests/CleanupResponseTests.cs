@@ -5,7 +5,21 @@ public class CleanupResponseTests
 {
     [Fact]
     public void End_turn_returns_joined_text_blocks_trimmed() =>
-        Assert.Equal("Open Claude Code.", CleanupResponse.CleanedText("end_turn", [" Open Claude", " Code. "]));
+        Assert.Equal("Open Claude Code.", CleanupResponse.CleanedText("end_turn", ["<cleaned> Open Claude", " Code. </cleaned>"]));
+
+    [Fact]
+    public void Thoughts_around_the_tags_never_reach_the_text() =>
+        Assert.Equal(
+            "but, yeah",
+            CleanupResponse.CleanedText(
+                "end_turn", ["Wait, <cleaned>but, Yeah</cleaned> no. <cleaned>but, yeah</cleaned> done"]));
+
+    [Theory]
+    [InlineData("but, yeah")]
+    [InlineData("<cleaned>but, yeah")]
+    [InlineData("<cleaned> </cleaned>")]
+    public void Answer_without_tagged_text_keeps_raw_text(string answer) =>
+        Assert.Null(CleanupResponse.CleanedText("end_turn", [answer]));
 
     [Theory]
     [InlineData("refusal")]

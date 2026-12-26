@@ -2,6 +2,9 @@ import Foundation
 
 /// Claude Messages API wire format for one cleanup request and its response.
 public enum AnthropicMessages {
+    private static let openTag = "<cleaned>"
+    private static let closeTag = "</cleaned>"
+
     /// JSON body for cleaning one chunk.
     public static func cleanupRequestBody(system: String, userMessage: String) throws -> Data {
         let request = Request(
@@ -16,7 +19,7 @@ public enum AnthropicMessages {
     }
 
     /// The cleaned text, or `nil` when the model didn't finish normally (refusal, cut off) or
-    /// returned nothing, in which case the caller keeps the raw text.
+    /// returned no tagged text, in which case the caller keeps the raw text.
     public static func cleanedText(from data: Data) -> String? {
         guard let response = try? JSONDecoder().decode(Response.self, from: data),
             response.stopReason == "end_turn"
@@ -25,7 +28,16 @@ public enum AnthropicMessages {
             .filter { $0.type == "text" }
             .compactMap(\.text)
             .joined()
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return taggedText(in: text)
+    }
+
+    // the model sometimes thinks out loud before (or between) its answers, so only the last tagged text
+    // counts. no tags means we can't tell text from thoughts
+    private static func taggedText(in answer: String) -> String? {
+        guard let close = answer.range(of: closeTag, options: .backwards),
+            let open = answer.range(of: openTag, options: .backwards, range: answer.startIndex..<close.lowerBound)
+        else { return nil }
+        let text = answer[open.upperBound..<close.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
         return text.isEmpty ? nil : text
     }
 
