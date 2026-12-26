@@ -91,6 +91,17 @@ public enum AppConstants {
         public static let requestTimeout: TimeInterval = 15
     }
 
+    public enum EditHandoff {
+        /// The start of the edit page's title; the hero's folder name follows it.
+        /// Same text as EDIT_TITLE_PREFIX in the websites repo (telegram-bot/shared/hero-edit.js).
+        public static let titlePrefix = "Edit hero: "
+        public static let url = "https://winzerdesign-board.vercel.app/api/edit/voice"
+        public static let requestTimeout: TimeInterval = 15
+        /// How long a window may take to say its title.
+        public static let titleTimeout: Float = 0.5
+        public static let millisecondsPerSecond: Double = 1_000
+    }
+
     public enum Paste {
         /// Time the target app gets to read the pasteboard before the old clipboard returns.
         public static let clipboardRestoreDelay: TimeInterval = 0.8
@@ -114,5 +125,6 @@ public enum AppConstants {
         public static let deepgramAccount = "deepgram-api-key"
         public static let anthropicAccount = "anthropic-api-key"
         public static let neonAccount = "neon-database-url"
+        public static let heroEditAccount = "hero-edit-secret"
     }
 }

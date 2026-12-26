@@ -90,7 +90,7 @@ owns architecture, quality and maintenance.
   (`POST https://<host>/sql`, `Neon-Connection-String` header; format from Neon's driver source),
   no Postgres driver. Table `murmur_dictations` (id, device, dictated_at, word_count,
   speaking_seconds), created by the app. **Numbers only, never text** (the vocabulary below is the
-  one exception, no transcript or screen text ever goes up). The database URL lives only
+  one exception, no transcript or screen text ever goes up here). The database URL lives only
   in the Keychain (`neon-database-url`), never in the repo or logs. Each record gets its
   `syncID` on first upload (never a migration default) and inserts are `on conflict do nothing`,
   so retries can't double-count. `StatsSyncController` uploads after each dictation and at launch,
@@ -104,6 +104,18 @@ owns architecture, quality and maintenance.
   device's list; a device that never synced adopts the table. An edit made during a sync is kept and
   synced right after. `VocabularySyncController` runs at launch, when Vocabulary opens, after each
   edit and each dictation, and on Test Connection; no polling.
+- **Cleanup answers in `<cleaned>` tags** (`AnthropicMessages.cleanedText`, `CleanupResponse` on Windows):
+  the model sometimes thinks out loud in its answer, and that got pasted once (2026-12-25). Only the
+  last tagged text counts; an answer without tags keeps the raw text.
+- **Hero editor handoff (Mac only)**: a dictation started while the front window's title begins with
+  "Edit hero: " (`EditHandoff`, the edit page of Ben's pipeline board in the websites repo) isn't
+  pasted. `EditPage` sends it to the board (`/api/edit/voice`) with the time of day of every word
+  (Deepgram's word times plus when the first audio block began), so the board can match it with what
+  was selected or moved at that moment. **The one place dictated text leaves for anything but
+  Deepgram and Claude.** Needs `hero-edit-secret` in the Keychain; without it, or when the board
+  doesn't answer, the text is pasted as always. The page is looked up when the dictation starts, so
+  switching windows while talking doesn't matter. F19 (listening) and F20 (delivered) go to the
+  browser's process as a signal, so the page never polls.
 
 ## Layout
 

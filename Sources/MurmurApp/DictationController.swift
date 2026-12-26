@@ -28,6 +28,8 @@ final class DictationController {
     @ObservationIgnored private var active: ActiveDictation?
     // audio blocks of the current recording, logged on stop: 0 means the mic delivered nothing
     @ObservationIgnored private var capturedBlocks = 0
+    // when the first block began: turns deepgram's word times into times of day
+    @ObservationIgnored private var audioStart = Date.now
     // blocks that hit full scale: a high share means the mic boost distorts the voice
     @ObservationIgnored private var clippedBlocks = 0
     @ObservationIgnored private var errorResetTask: Task<Void, Never>?
@@ -177,19 +179,33 @@ final class DictationController {
         }
         let setup = Task { await connect(stream, session: session, settings: settings) }
         let forwarding = Task {
+            var words: [SpokenWord] = []
             for await result in stream.results {
+                words += result.words
                 await session.add(result)
             }
+            return words
         }
         active = ActiveDictation(
             stream: stream,
             session: session,
             setup: setup,
             forwarding: forwarding,
+            editPage: findEditPage(),
             startedAt: .now
         )
         levels = Self.silentLevels
         state = state.applying(.start)
+    }
+
+    // looked up at the start, so the dictation still belongs to that page after switching windows
+    private func findEditPage() -> Task<EditPage?, Never> {
+        let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        return Task {
+            guard let pid, let page = await EditPage.inFront(pid: pid) else { return nil }
+            await page.started()
+            return page
+        }
     }
 
     // the mic is already running: its audio waits in the stream while the screen is read
@@ -210,6 +226,10 @@ final class DictationController {
         return ClaudeCleaner(apiKey: key, options: settings.cleanup)
     }
 
+}
+
+// how a dictation ends
+extension DictationController {
     private func stop() {
         guard state.isRecording else { return }
         state = state.applying(.stop)
@@ -233,17 +253,23 @@ final class DictationController {
             try await dictation.stream.finish()
         } catch {
             await dictation.session.cancel()
+            await dictation.editPage.value?.cancelled()
             fail(error)
             return
         }
         // every segment has reached the session once forwarding ends with the stream
-        await dictation.forwarding.value
+        let words = await dictation.forwarding.value
         let transcript = await dictation.session.finish()
         guard !transcript.text.isEmpty else {
+            await dictation.editPage.value?.cancelled()
             fail(.nothingHeard)
             return
         }
-        let outcome = await TextInserter.insert(transcript.text)
+        let isHandedOver =
+            await dictation.editPage.value?.deliver(text: transcript.text, words: words, audioStart: audioStart)
+            ?? false
+        // the board didn't take it (or it's a normal dictation): paste, so speech is never lost
+        let outcome = isHandedOver ? .pasted : await TextInserter.insert(transcript.text)
         state = .idle
         historyStore.record(
             transcript,
@@ -263,6 +289,7 @@ final class DictationController {
             Task {
                 await active.stream.cancel()
                 await active.session.cancel()
+                await active.editPage.value?.cancelled()
             }
         }
         active = nil
@@ -291,6 +318,9 @@ final class DictationController {
 
     private func record(_ measure: AudioBlockMeasure) {
         guard state.isRecording else { return }
+        if capturedBlocks == 0 {
+            audioStart = .now - measure.duration
+        }
         capturedBlocks += 1
         if measure.isClipped {
             clippedBlocks += 1
@@ -306,7 +336,10 @@ private struct ActiveDictation {
     let session: CleanupSession
     /// Reads the screen, then connects Deepgram.
     let setup: Task<Void, Never>
-    /// Moves Deepgram's segments into the cleanup session; ends when the stream ends.
-    let forwarding: Task<Void, Never>
+    /// Moves Deepgram's segments into the cleanup session; ends when the stream ends,
+    /// and collects when each word was said.
+    let forwarding: Task<[SpokenWord], Never>
+    /// The hero edit page this was started on, which gets the text instead of a paste.
+    let editPage: Task<EditPage?, Never>
     let startedAt: ContinuousClock.Instant
 }

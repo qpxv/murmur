@@ -11,6 +11,8 @@ public struct AudioBlockMeasure: Sendable {
     public let level: Float
     /// The input hit full scale, so it's distorting (too loud / gain too high).
     public let isClipped: Bool
+    /// In seconds.
+    public let duration: TimeInterval
 }
 
 /// Records one input device and delivers 16 kHz mono 16-bit PCM plus a measure of every block.
@@ -297,13 +299,15 @@ private final class CaptureContext: @unchecked Sendable {
     }
 
     private static func measure(_ buffer: AVAudioPCMBuffer) -> AudioBlockMeasure {
+        let duration = Double(buffer.frameLength) / buffer.format.sampleRate
         guard let channel = buffer.floatChannelData?[0] else {
-            return AudioBlockMeasure(level: 0, isClipped: false)
+            return AudioBlockMeasure(level: 0, isClipped: false, duration: duration)
         }
         let samples = UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength))
         return AudioBlockMeasure(
             level: AudioLevel.normalized(rms: AudioLevel.rms(of: samples)),
-            isClipped: AudioLevel.isClipped(samples)
+            isClipped: AudioLevel.isClipped(samples),
+            duration: duration
         )
     }
 

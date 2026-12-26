@@ -33,11 +33,12 @@ public enum DeepgramMessages {
             message.type == "Results",
             message.isFinal
         else { return nil }
-        let transcript = message.channel?.alternatives.first?.transcript ?? ""
+        let best = message.channel?.alternatives.first
         return FinalResult(
-            transcript: transcript,
+            transcript: best?.transcript ?? "",
             isPause: message.isSpeechFinal,
-            isFromFinalize: message.isFromFinalize
+            isFromFinalize: message.isFromFinalize,
+            words: best?.words.map(\.spoken) ?? []
         )
     }
 
@@ -47,12 +48,27 @@ public enum DeepgramMessages {
         public let isPause: Bool
         /// The answer to our Finalize message: everything said so far has now arrived.
         public let isFromFinalize: Bool
+        public let words: [SpokenWord]
 
-        public init(transcript: String, isPause: Bool, isFromFinalize: Bool) {
+        public init(transcript: String, isPause: Bool, isFromFinalize: Bool, words: [SpokenWord] = []) {
             self.transcript = transcript
             self.isPause = isPause
             self.isFromFinalize = isFromFinalize
+            self.words = words
         }
+    }
+}
+
+/// One word and when it was said, in seconds from the start of the recording.
+public struct SpokenWord: Equatable, Sendable {
+    public let text: String
+    public let start: Double
+    public let end: Double
+
+    public init(text: String, start: Double, end: Double) {
+        self.text = text
+        self.start = start
+        self.end = end
     }
 }
 
@@ -88,4 +104,32 @@ private struct ResultsChannel: Decodable {
 
 private struct ResultsAlternative: Decodable {
     let transcript: String
+    let words: [ResultsWord]
+
+    private enum CodingKeys: String, CodingKey {
+        case transcript
+        case words
+    }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        transcript = try container.decode(String.self, forKey: .transcript)
+        words = try container.decodeIfPresent([ResultsWord].self, forKey: .words) ?? []
+    }
+}
+
+private struct ResultsWord: Decodable {
+    let word: String
+    let punctuatedWord: String?
+    let start: Double
+    let end: Double
+
+    private enum CodingKeys: String, CodingKey {
+        case word
+        case punctuatedWord = "punctuated_word"
+        case start
+        case end
+    }
+
+    var spoken: SpokenWord { SpokenWord(text: punctuatedWord ?? word, start: start, end: end) }
 }

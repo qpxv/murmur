@@ -17,6 +17,7 @@ struct KeysPane: View {
             Section {
                 APIKeyField(title: "Deepgram", account: AppConstants.Keychain.deepgramAccount)
                 APIKeyField(title: "Claude", account: AppConstants.Keychain.anthropicAccount)
+                APIKeyField(title: "Hero editor", account: AppConstants.Keychain.heroEditAccount)
             } header: {
                 Text("API Keys")
             } footer: {

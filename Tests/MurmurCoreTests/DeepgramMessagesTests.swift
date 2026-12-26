@@ -42,6 +42,18 @@ struct DeepgramMessagesTests {
         #expect(result?.isFromFinalize == false)
     }
 
+    @Test func finalResultCarriesWhenEachWordWasSaid() {
+        let json = """
+            {"type":"Results","is_final":true,"channel":{"alternatives":[{"transcript":"Move this.","words":[
+              {"word":"move","punctuated_word":"Move","start":0.4,"end":0.6,"confidence":0.9},
+              {"word":"this","start":0.6,"end":0.9}]}]}}
+            """
+        let words = DeepgramMessages.finalResult(from: Data(json.utf8))?.words
+        #expect(
+            words == [SpokenWord(text: "Move", start: 0.4, end: 0.6), SpokenWord(text: "this", start: 0.6, end: 0.9)]
+        )
+    }
+
     @Test func finalWithoutSpeechFinalIsNotAPause() {
         let json = """
             {"type":"Results","is_final":true,"channel":{"alternatives":[{"transcript":"and then"}]}}
