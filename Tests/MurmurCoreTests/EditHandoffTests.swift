@@ -42,4 +42,35 @@ struct EditHandoffTests {
         let json = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
         #expect(Set(json.keys) == ["event", "hero", "dictation"])
     }
+
+    private func head(_ request: String, origin: String?) -> Data {
+        let lines = [request, "Host: 127.0.0.1", origin.map { "Origin: \($0)" }].compactMap(\.self)
+        return Data((lines.joined(separator: "\r\n") + "\r\n\r\n").utf8)
+    }
+
+    @Test func theBoardsPageCanAskForADictation() {
+        let request = head("POST /dictate/mia-studio-b HTTP/1.1", origin: "https://winzerdesign-board.vercel.app")
+        #expect(EditHandoff.heroToStart(requestHead: request) == "mia-studio-b")
+    }
+
+    @Test(arguments: [
+        "https://example.com", "http://winzerdesign-board.vercel.app", "https://winzerdesign-board.vercel.app.evil.com",
+        "null", nil,
+    ])
+    func noOtherPageCanAskForADictation(origin: String?) {
+        #expect(EditHandoff.heroToStart(requestHead: head("POST /dictate/mia HTTP/1.1", origin: origin)) == nil)
+    }
+
+    @Test(arguments: [
+        "GET /dictate/mia HTTP/1.1", "POST /dictate/ HTTP/1.1", "POST /other/mia HTTP/1.1",
+        "POST /dictate/mia/noah HTTP/1.1", "POST", "",
+    ])
+    func otherRequestsStartNothing(request: String) {
+        let request = head(request, origin: "https://winzerdesign-board.vercel.app")
+        #expect(EditHandoff.heroToStart(requestHead: request) == nil)
+    }
+
+    @Test func aHeadStillArrivingIsNotWhole() {
+        #expect(!EditHandoff.isWholeHead(Data("POST /dictate/mia HTTP/1.1\r\nOrigin: ".utf8)))
+    }
 }

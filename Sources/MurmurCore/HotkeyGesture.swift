@@ -74,6 +74,14 @@ public struct HotkeyGesture: Equatable, Sendable {
         return .lock
     }
 
+    /// Starts a recording that is locked from the beginning, without a key (the hero edit page asked
+    /// for it). `.none` while a press or a recording is already going on.
+    public mutating func startLocked() -> HotkeyAction {
+        guard case .idle = phase else { return .none }
+        phase = .locked
+        return .start
+    }
+
     /// Any other key pressed while the hotkey is held means it is being used as a modifier
     /// (fn + arrow, fn + delete), not for dictation: cancel instead of pasting.
     public mutating func otherKeyDown() -> HotkeyAction {

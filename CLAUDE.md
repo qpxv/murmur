@@ -115,7 +115,11 @@ owns architecture, quality and maintenance.
   Deepgram and Claude.** Needs `hero-edit-secret` in the Keychain; without it, or when the board
   doesn't answer, the text is pasted as always. The page is looked up when the dictation starts, so
   switching windows while talking doesn't matter. F19 (listening) and F20 (delivered) go to the
-  browser's process as a signal, so the page never polls.
+  browser's process as a signal, so the page never polls. **The page starts the dictation itself**:
+  once ready it calls `http://127.0.0.1:47831/dictate/<hero>` (`EditStartListener`, loopback only), and
+  Murmur records locked until the next press of the dictation key. It only does so for the board's own
+  `Origin` and while that hero's page is the front window. Chrome asks once whether the board may
+  reach apps on this device.
 
 ## Layout
 

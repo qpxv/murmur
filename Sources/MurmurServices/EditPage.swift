@@ -12,7 +12,7 @@ public struct EditPage: Sendable {
 
     /// Identifies this dictation in every message about it.
     private let dictation = UUID()
-    private let hero: String
+    public let hero: String
     private let secret: String
     private let browser: pid_t
 

@@ -11,6 +11,39 @@ public enum EditHandoff {
         return name.isEmpty ? nil : String(name)
     }
 
+    private static let headEnd = Data("\r\n\r\n".utf8)
+
+    public static func isWholeHead(_ data: Data) -> Bool {
+        data.range(of: headEnd) != nil
+    }
+
+    /// The hero whose edit page asks for a dictation, or `nil` when the request is anything else.
+    /// A browser always names the page's origin on a POST, so no other website can turn the microphone on.
+    public static func heroToStart(requestHead: Data) -> String? {
+        guard let end = requestHead.range(of: headEnd) else { return nil }
+        let lines =
+            String(bytes: requestHead[..<end.lowerBound], encoding: .utf8)?.components(separatedBy: "\r\n") ?? []
+        let origins = lines.dropFirst().filter { $0.lowercased().hasPrefix("origin:") }
+        guard let request = lines.first?.split(separator: " "), request.first == "POST",
+            let path = request.dropFirst().first, path.hasPrefix(AppConstants.EditHandoff.startPath),
+            origins.count == 1, let origin = origins.first?.dropFirst("origin:".count),
+            origin.trimmingCharacters(in: .whitespaces) == AppConstants.EditHandoff.boardOrigin
+        else { return nil }
+        let hero = path.dropFirst(AppConstants.EditHandoff.startPath.count)
+        let isName = !hero.isEmpty && hero.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+        return isName ? String(hero) : nil
+    }
+
+    public static func startResponse(hasStarted: Bool) -> Data {
+        let head = [
+            hasStarted ? "HTTP/1.1 200 OK" : "HTTP/1.1 409 Conflict",
+            "Access-Control-Allow-Origin: \(AppConstants.EditHandoff.boardOrigin)",
+            "Content-Length: 0",
+            "Connection: close",
+        ]
+        return Data(head.joined(separator: "\r\n").utf8) + headEnd
+    }
+
     /// The microphone is on: a pending send waits for what is said now.
     public static func startedBody(hero: String, dictation: UUID) throws -> Data {
         try encode(Message(event: .started, hero: hero, dictation: dictation))

@@ -34,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let vocabularySync: VocabularySyncController
     let dictation: DictationController
     private var overlay: OverlayPanelController?
+    private var editStart: EditStartListener?
 
     override init() {
         let settingsStore = SettingsStore()
@@ -54,6 +55,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         dictation.activate()
+        editStart = EditStartListener { [dictation] hero in await dictation.startLocked(onEditPageOf: hero) }
+        editStart?.start()
         overlay = OverlayPanelController(dictation: dictation, settingsStore: settingsStore)
         Task { await Notifier.requestAuthorization() }
         // dictations made while offline go up now

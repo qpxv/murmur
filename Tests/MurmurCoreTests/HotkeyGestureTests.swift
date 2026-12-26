@@ -99,4 +99,20 @@ struct HotkeyGestureTests {
         gesture.reset()
         #expect(gesture.hotkeyDown(at: 2.0) == .start)
     }
+
+    @Test func startedWithoutAKeyStopsOnTheNextPress() {
+        var gesture = HotkeyGesture(minimumHold: 0.3)
+        #expect(gesture.startLocked() == .start)
+        #expect(gesture.otherKeyDown() == .none)
+        #expect(gesture.hotkeyDown(at: 9.0) == .stop)
+        #expect(gesture.hotkeyUp(at: 9.1) == .none)
+        #expect(gesture.hotkeyDown(at: 10.0) == .start)
+    }
+
+    @Test func startingWithoutAKeyLeavesARunningRecordingAlone() {
+        var gesture = HotkeyGesture(minimumHold: 0.3)
+        _ = gesture.hotkeyDown(at: 1.0)
+        #expect(gesture.startLocked() == .none)
+        #expect(gesture.hotkeyUp(at: 2.0) == .stop)
+    }
 }

@@ -95,7 +95,13 @@ public enum AppConstants {
         /// The start of the edit page's title; the hero's folder name follows it.
         /// Same text as EDIT_TITLE_PREFIX in the websites repo (telegram-bot/shared/hero-edit.js).
         public static let titlePrefix = "Edit hero: "
-        public static let url = "https://winzerdesign-board.vercel.app/api/edit/voice"
+        public static let boardOrigin = "https://winzerdesign-board.vercel.app"
+        public static let url = boardOrigin + "/api/edit/voice"
+        /// Where the edit page asks for a dictation, on this Mac only: `POST /dictate/<hero>`.
+        /// Same port and path as MURMUR_START_URL in the websites repo (board/hooks/use-auto-dictation.ts).
+        public static let startPort: UInt16 = 47_831
+        public static let startPath = "/dictate/"
+        public static let maxStartRequestBytes = 16_384
         public static let requestTimeout: TimeInterval = 15
         /// How long a window may take to say its title.
         public static let titleTimeout: Float = 0.5
