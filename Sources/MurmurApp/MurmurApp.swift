@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         dictation.activate()
-        editStart = EditStartListener { [dictation] page in await dictation.startLocked(on: page) }
+        editStart = EditStartListener { [dictation] request in await dictation.handle(request) }
         editStart?.start()
         overlay = OverlayPanelController(dictation: dictation, settingsStore: settingsStore)
         Task { await Notifier.requestAuthorization() }

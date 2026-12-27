@@ -40,6 +40,29 @@ public struct EditedPage: Equatable, Sendable {
     }
 }
 
+/// What an edit page asks Murmur for.
+public struct PageRequest: Equatable, Sendable {
+    public enum Action: CaseIterable, Sendable {
+        case start
+        case finish
+
+        var path: String {
+            switch self {
+            case .start: AppConstants.EditHandoff.startPath
+            case .finish: AppConstants.EditHandoff.finishPath
+            }
+        }
+    }
+
+    public let action: Action
+    public let page: EditedPage
+
+    public init(action: Action, page: EditedPage) {
+        self.action = action
+        self.page = page
+    }
+}
+
 /// The wire format between Murmur and the pages in `EditedPage`: which one a browser window shows,
 /// and the messages about a dictation spoken over it.
 public enum EditHandoff {
@@ -63,29 +86,30 @@ public enum EditHandoff {
         data.range(of: headEnd) != nil
     }
 
-    /// The page that asks for a dictation, or `nil` when the request is anything else.
-    /// A browser always names the page's origin on a POST, so no other website can turn the microphone on.
-    public static func pageToStart(requestHead: Data) -> EditedPage? {
+    /// What a page asks for, or `nil` when the request is anything else.
+    /// A browser always names the page's origin on a POST, so no other website can turn the microphone on or off.
+    public static func pageRequest(head requestHead: Data) -> PageRequest? {
         guard let end = requestHead.range(of: headEnd) else { return nil }
         let lines =
             String(bytes: requestHead[..<end.lowerBound], encoding: .utf8)?.components(separatedBy: "\r\n") ?? []
         let origins = lines.dropFirst().filter { $0.lowercased().hasPrefix("origin:") }
         guard let request = lines.first?.split(separator: " "), request.first == "POST",
-            let path = request.dropFirst().first, path.hasPrefix(AppConstants.EditHandoff.startPath),
+            let path = request.dropFirst().first,
+            let action = PageRequest.Action.allCases.first(where: { path.hasPrefix($0.path) }),
             origins.count == 1, let origin = origins.first?.dropFirst("origin:".count),
             let kind = EditedPage.Kind.allCases.first(where: {
                 $0.origin == origin.trimmingCharacters(in: .whitespaces)
             })
         else { return nil }
-        let name = path.dropFirst(AppConstants.EditHandoff.startPath.count)
+        let name = path.dropFirst(action.path.count)
         let isName = !name.isEmpty && name.allSatisfy(isNameCharacter)
-        return isName ? EditedPage(kind: kind, name: String(name)) : nil
+        return isName ? PageRequest(action: action, page: EditedPage(kind: kind, name: String(name))) : nil
     }
 
     // only the board's page asks from the browser; the relay asks on behalf of a page on localhost
-    public static func startResponse(hasStarted: Bool) -> Data {
+    public static func response(isDone: Bool) -> Data {
         let head = [
-            hasStarted ? "HTTP/1.1 200 OK" : "HTTP/1.1 409 Conflict",
+            isDone ? "HTTP/1.1 200 OK" : "HTTP/1.1 409 Conflict",
             "Access-Control-Allow-Origin: \(AppConstants.EditHandoff.boardOrigin)",
             "Content-Length: 0",
             "Connection: close",

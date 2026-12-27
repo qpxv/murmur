@@ -19,7 +19,8 @@ struct EditHandoffTests {
 
     @Test func theRelayCanAskForADictationOverAReview() {
         let request = head("POST /dictate/k3f9a2 HTTP/1.1", origin: "http://localhost:4410")
-        #expect(EditHandoff.pageToStart(requestHead: request) == EditedPage(kind: .review, name: "k3f9a2"))
+        let page = EditedPage(kind: .review, name: "k3f9a2")
+        #expect(EditHandoff.pageRequest(head: request) == PageRequest(action: .start, page: page))
     }
 
     @Test(arguments: ["", "Pipeline - Google Chrome", "Edit hero: ", "Edit hero mia", "Edit page: "])
@@ -60,7 +61,8 @@ struct EditHandoffTests {
 
     @Test func theBoardsPageCanAskForADictation() {
         let request = head("POST /dictate/mia-studio-b HTTP/1.1", origin: "https://winzerdesign-board.vercel.app")
-        #expect(EditHandoff.pageToStart(requestHead: request) == EditedPage(kind: .hero, name: "mia-studio-b"))
+        let page = EditedPage(kind: .hero, name: "mia-studio-b")
+        #expect(EditHandoff.pageRequest(head: request) == PageRequest(action: .start, page: page))
     }
 
     @Test(arguments: [
@@ -68,16 +70,26 @@ struct EditHandoffTests {
         "null", "http://localhost:3000", "http://localhost:44100", nil,
     ])
     func noOtherPageCanAskForADictation(origin: String?) {
-        #expect(EditHandoff.pageToStart(requestHead: head("POST /dictate/mia HTTP/1.1", origin: origin)) == nil)
+        #expect(EditHandoff.pageRequest(head: head("POST /dictate/mia HTTP/1.1", origin: origin)) == nil)
+        #expect(EditHandoff.pageRequest(head: head("POST /finish/mia HTTP/1.1", origin: origin)) == nil)
+    }
+
+    @Test(arguments: [
+        ("https://winzerdesign-board.vercel.app", EditedPage(kind: .hero, name: "lena")),
+        ("http://localhost:4410", EditedPage(kind: .review, name: "lena")),
+    ])
+    func aPageCanAskForTheEndOfItsDictation(origin: String, page: EditedPage) {
+        let request = head("POST /finish/lena HTTP/1.1", origin: origin)
+        #expect(EditHandoff.pageRequest(head: request) == PageRequest(action: .finish, page: page))
     }
 
     @Test(arguments: [
         "GET /dictate/mia HTTP/1.1", "POST /dictate/ HTTP/1.1", "POST /other/mia HTTP/1.1",
-        "POST /dictate/mia/noah HTTP/1.1", "POST", "",
+        "POST /dictate/mia/noah HTTP/1.1", "POST /finish/ HTTP/1.1", "GET /finish/mia HTTP/1.1", "POST", "",
     ])
-    func otherRequestsStartNothing(request: String) {
+    func otherRequestsDoNothing(request: String) {
         let request = head(request, origin: "https://winzerdesign-board.vercel.app")
-        #expect(EditHandoff.pageToStart(requestHead: request) == nil)
+        #expect(EditHandoff.pageRequest(head: request) == nil)
     }
 
     @Test func aHeadStillArrivingIsNotWhole() {

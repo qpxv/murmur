@@ -115,4 +115,22 @@ struct HotkeyGestureTests {
         #expect(gesture.startLocked() == .none)
         #expect(gesture.hotkeyUp(at: 2.0) == .stop)
     }
+
+    @Test func aPageEndsALockedRecordingAndTheNextPressStartsANewOne() {
+        var gesture = HotkeyGesture(minimumHold: 0.3)
+        _ = gesture.startLocked()
+        #expect(gesture.stopLocked() == .stop)
+        #expect(gesture.stopLocked() == .none)
+        #expect(gesture.hotkeyDown(at: 5.0) == .start)
+    }
+
+    @Test func aPageCannotEndARecordingWhileItsKeyIsHeld() {
+        var gesture = HotkeyGesture(minimumHold: 0.3)
+        _ = gesture.hotkeyDown(at: 1.0)
+        #expect(gesture.stopLocked() == .none)
+        _ = gesture.spaceDown()
+        #expect(gesture.stopLocked() == .none)
+        #expect(gesture.hotkeyUp(at: 2.0) == .none)
+        #expect(gesture.stopLocked() == .stop)
+    }
 }

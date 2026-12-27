@@ -3,18 +3,18 @@ import MurmurCore
 import Network
 import os
 
-/// Lets an edit page ask for a dictation once it's ready, so no key has to be pressed.
+/// Lets an edit page start a dictation once it's ready and end it again, so no key has to be pressed.
 /// Reachable from this Mac only, and only the board's pages and the local relay are answered with more than a refusal.
 /// Waiting costs nothing: the system wakes it up when a page connects.
 @MainActor
 public final class EditStartListener {
     private nonisolated static let logger = Logger(subsystem: Log.subsystem, category: "edit")
 
-    private let onRequest: @MainActor (_ page: EditedPage) async -> Bool
+    private let onRequest: @MainActor (_ request: PageRequest) async -> Bool
     private var listener: NWListener?
 
-    /// `onRequest` gets the page that asks and says whether a dictation started.
-    public init(onRequest: @escaping @MainActor (_ page: EditedPage) async -> Bool) {
+    /// `onRequest` gets what a page asks for and says whether it was done.
+    public init(onRequest: @escaping @MainActor (_ request: PageRequest) async -> Bool) {
         self.onRequest = onRequest
     }
 
@@ -62,12 +62,14 @@ public final class EditStartListener {
     }
 
     private func answer(_ head: Data, on connection: NWConnection) async {
-        var hasStarted = false
-        if let page = EditHandoff.pageToStart(requestHead: head) {
-            hasStarted = await onRequest(page)
+        let request = EditHandoff.pageRequest(head: head)
+        var isDone = false
+        if let request {
+            isDone = await onRequest(request)
         }
-        Self.logger.notice("edit page asked for a dictation, started: \(hasStarted)")
-        let response = EditHandoff.startResponse(hasStarted: hasStarted)
+        let action = request.map { String(describing: $0.action) } ?? "something else"
+        Self.logger.notice("edit page asked for \(action, privacy: .public), done: \(isDone)")
+        let response = EditHandoff.response(isDone: isDone)
         connection.send(content: response, completion: .contentProcessed { _ in connection.cancel() })
     }
 }

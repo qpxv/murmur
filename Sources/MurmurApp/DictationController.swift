@@ -127,9 +127,17 @@ final class DictationController {
         perform(action)
     }
 
+    /// What an edit page asks for; `false` when it wasn't done.
+    func handle(_ request: PageRequest) async -> Bool {
+        switch request.action {
+        case .start: await startLocked(on: request.page)
+        case .finish: await finishLocked(on: request.page)
+        }
+    }
+
     /// `page` is ready and asks for a dictation: record hands free until the next press
-    /// of the dictation key. `false` when that page isn't in front or something is already being recorded.
-    func startLocked(on page: EditedPage) async -> Bool {
+    /// of the dictation key or until the page ends it. `false` when that page isn't in front or something is already being recorded.
+    private func startLocked(on page: EditedPage) async -> Bool {
         // without the key there would be no way to stop it
         guard isHotkeyActive, let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier,
             await EditPage.inFront(pid: pid)?.page == page,
@@ -138,6 +146,18 @@ final class DictationController {
         start()
         guard state.isRecording else { return false }
         perform(.lock)
+        return true
+    }
+
+    /// Ends the locked dictation spoken over `page`, like a press of the dictation key.
+    /// `false` when none is running or it belongs somewhere else.
+    private func finishLocked(on page: EditedPage) async -> Bool {
+        guard let asked = active, await asked.editPage.value?.page == page,
+            // another dictation can have begun while the page was looked up
+            active?.startedAt == asked.startedAt,
+            gesture.stopLocked() == .stop
+        else { return false }
+        stop()
         return true
     }
 

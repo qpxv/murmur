@@ -102,10 +102,12 @@ public enum AppConstants {
         public static let reviewTitlePrefix = "Edit page: "
         public static let relayOrigin = "http://localhost:4410"
         public static let relayURL = "http://127.0.0.1:4410/voice"
-        /// Where an edit page asks for a dictation, on this Mac only: `POST /dictate/<name>`.
-        /// Same port and path as MURMUR_START_URL in the websites repo (board/hooks/use-auto-dictation.ts).
+        /// Where an edit page asks for a dictation, on this Mac only: `POST /dictate/<name>`, and for its
+        /// end: `POST /finish/<name>`. Same port and paths as in the websites repo (board/lib/murmur.ts
+        /// and website-generator/scripts/lib/page-review.mjs).
         public static let startPort: UInt16 = 47_831
         public static let startPath = "/dictate/"
+        public static let finishPath = "/finish/"
         public static let maxStartRequestBytes = 16_384
         public static let requestTimeout: TimeInterval = 15
         /// How long a window may take to say its title.

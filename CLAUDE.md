@@ -117,9 +117,10 @@ owns architecture, quality and maintenance.
   switching windows while talking doesn't matter. F19 (listening) and F20 (delivered) go to the
   browser's process as a signal, so the page never polls. **The page starts the dictation itself**:
   once ready it calls `http://127.0.0.1:47831/dictate/<hero>` (`EditStartListener`, loopback only), and
-  Murmur records locked until the next press of the dictation key. It only does so for the board's own
-  `Origin` and while that hero's page is the front window. Chrome asks once whether the board may
-  reach apps on this device.
+  Murmur records locked until the next press of the dictation key, or until the page calls
+  `/finish/<hero>` (F in the editor), which only ends the dictation spoken over that same page. It only
+  starts one for the board's own `Origin` and while that hero's page is the front window. Chrome asks
+  once whether the board may reach apps on this device.
 - **The same on localhost**: a window titled "Edit page: <id>" is a site under review in the free mode
   (F) of the websites repo's page comments. Its dictation goes to the relay on this Mac
   (`http://127.0.0.1:4410/voice`, no secret, the text stays on the Mac); the relay refuses ids it didn't
