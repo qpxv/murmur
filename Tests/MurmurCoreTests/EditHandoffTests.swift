@@ -9,12 +9,22 @@ struct EditHandoffTests {
         ("Edit hero: noah7 \u{2013} Google Chrome \u{2013} Ben", "noah7"),
     ])
     func readsTheHeroFromTheWindowTitle(title: String, hero: String) {
-        #expect(EditHandoff.hero(fromWindowTitle: title) == hero)
+        #expect(EditHandoff.page(fromWindowTitle: title) == EditedPage(kind: .hero, name: hero))
     }
 
-    @Test(arguments: ["", "Pipeline - Google Chrome", "Edit hero: ", "Edit hero mia"])
+    @Test func readsAReviewOnLocalhostFromTheWindowTitle() {
+        let page = EditHandoff.page(fromWindowTitle: "Edit page: k3f9a2 - Google Chrome")
+        #expect(page == EditedPage(kind: .review, name: "k3f9a2"))
+    }
+
+    @Test func theRelayCanAskForADictationOverAReview() {
+        let request = head("POST /dictate/k3f9a2 HTTP/1.1", origin: "http://localhost:4410")
+        #expect(EditHandoff.pageToStart(requestHead: request) == EditedPage(kind: .review, name: "k3f9a2"))
+    }
+
+    @Test(arguments: ["", "Pipeline - Google Chrome", "Edit hero: ", "Edit hero mia", "Edit page: "])
     func otherWindowsAreNotEditPages(title: String) {
-        #expect(EditHandoff.hero(fromWindowTitle: title) == nil)
+        #expect(EditHandoff.page(fromWindowTitle: title) == nil)
     }
 
     @Test func spokenWordsCarryTimesOfDay() throws {
@@ -50,15 +60,15 @@ struct EditHandoffTests {
 
     @Test func theBoardsPageCanAskForADictation() {
         let request = head("POST /dictate/mia-studio-b HTTP/1.1", origin: "https://winzerdesign-board.vercel.app")
-        #expect(EditHandoff.heroToStart(requestHead: request) == "mia-studio-b")
+        #expect(EditHandoff.pageToStart(requestHead: request) == EditedPage(kind: .hero, name: "mia-studio-b"))
     }
 
     @Test(arguments: [
         "https://example.com", "http://winzerdesign-board.vercel.app", "https://winzerdesign-board.vercel.app.evil.com",
-        "null", nil,
+        "null", "http://localhost:3000", "http://localhost:44100", nil,
     ])
     func noOtherPageCanAskForADictation(origin: String?) {
-        #expect(EditHandoff.heroToStart(requestHead: head("POST /dictate/mia HTTP/1.1", origin: origin)) == nil)
+        #expect(EditHandoff.pageToStart(requestHead: head("POST /dictate/mia HTTP/1.1", origin: origin)) == nil)
     }
 
     @Test(arguments: [
@@ -67,7 +77,7 @@ struct EditHandoffTests {
     ])
     func otherRequestsStartNothing(request: String) {
         let request = head(request, origin: "https://winzerdesign-board.vercel.app")
-        #expect(EditHandoff.heroToStart(requestHead: request) == nil)
+        #expect(EditHandoff.pageToStart(requestHead: request) == nil)
     }
 
     @Test func aHeadStillArrivingIsNotWhole() {

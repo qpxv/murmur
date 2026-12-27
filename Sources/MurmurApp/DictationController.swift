@@ -127,12 +127,12 @@ final class DictationController {
         perform(action)
     }
 
-    /// The edit page of `hero` is ready and asks for a dictation: record hands free until the next press
+    /// `page` is ready and asks for a dictation: record hands free until the next press
     /// of the dictation key. `false` when that page isn't in front or something is already being recorded.
-    func startLocked(onEditPageOf hero: String) async -> Bool {
+    func startLocked(on page: EditedPage) async -> Bool {
         // without the key there would be no way to stop it
         guard isHotkeyActive, let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier,
-            await EditPage.inFront(pid: pid)?.hero == hero,
+            await EditPage.inFront(pid: pid)?.page == page,
             gesture.startLocked() == .start
         else { return false }
         start()

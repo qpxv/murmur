@@ -1,14 +1,60 @@
 import Foundation
 
-/// The wire format between Murmur and the hero edit page of Ben's pipeline board: which hero a
-/// browser window is editing, and the messages about a dictation spoken over it.
+/// A page a dictation can be spoken over instead of being pasted.
+public struct EditedPage: Equatable, Sendable {
+    public enum Kind: CaseIterable, Sendable {
+        /// A hero in the editor of Ben's pipeline board, named by its folder.
+        case hero
+        /// A site on localhost in the free mode of the page comments, named by a random id.
+        case review
+
+        var titlePrefix: String {
+            switch self {
+            case .hero: AppConstants.EditHandoff.titlePrefix
+            case .review: AppConstants.EditHandoff.reviewTitlePrefix
+            }
+        }
+
+        var origin: String {
+            switch self {
+            case .hero: AppConstants.EditHandoff.boardOrigin
+            case .review: AppConstants.EditHandoff.relayOrigin
+            }
+        }
+
+        /// Where the dictation goes.
+        public var voiceURL: String {
+            switch self {
+            case .hero: AppConstants.EditHandoff.url
+            case .review: AppConstants.EditHandoff.relayURL
+            }
+        }
+    }
+
+    public let kind: Kind
+    public let name: String
+
+    public init(kind: Kind, name: String) {
+        self.kind = kind
+        self.name = name
+    }
+}
+
+/// The wire format between Murmur and the pages in `EditedPage`: which one a browser window shows,
+/// and the messages about a dictation spoken over it.
 public enum EditHandoff {
-    /// The folder name of the hero a window is editing, read from its title
-    /// ("Edit hero: some-slug - Google Chrome"), or `nil` for any other window.
-    public static func hero(fromWindowTitle title: String) -> String? {
-        guard let prefix = title.range(of: AppConstants.EditHandoff.titlePrefix) else { return nil }
-        let name = title[prefix.upperBound...].prefix { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
-        return name.isEmpty ? nil : String(name)
+    /// The page a window is editing, read from its title ("Edit hero: some-slug - Google Chrome"),
+    /// or `nil` for any other window.
+    public static func page(fromWindowTitle title: String) -> EditedPage? {
+        EditedPage.Kind.allCases.lazy.compactMap { kind -> EditedPage? in
+            guard let prefix = title.range(of: kind.titlePrefix) else { return nil }
+            let name = title[prefix.upperBound...].prefix(while: isNameCharacter)
+            return name.isEmpty ? nil : EditedPage(kind: kind, name: String(name))
+        }.first
+    }
+
+    private static func isNameCharacter(_ character: Character) -> Bool {
+        character.isASCII && (character.isLetter || character.isNumber || character == "-")
     }
 
     private static let headEnd = Data("\r\n\r\n".utf8)
@@ -17,9 +63,9 @@ public enum EditHandoff {
         data.range(of: headEnd) != nil
     }
 
-    /// The hero whose edit page asks for a dictation, or `nil` when the request is anything else.
+    /// The page that asks for a dictation, or `nil` when the request is anything else.
     /// A browser always names the page's origin on a POST, so no other website can turn the microphone on.
-    public static func heroToStart(requestHead: Data) -> String? {
+    public static func pageToStart(requestHead: Data) -> EditedPage? {
         guard let end = requestHead.range(of: headEnd) else { return nil }
         let lines =
             String(bytes: requestHead[..<end.lowerBound], encoding: .utf8)?.components(separatedBy: "\r\n") ?? []
@@ -27,13 +73,16 @@ public enum EditHandoff {
         guard let request = lines.first?.split(separator: " "), request.first == "POST",
             let path = request.dropFirst().first, path.hasPrefix(AppConstants.EditHandoff.startPath),
             origins.count == 1, let origin = origins.first?.dropFirst("origin:".count),
-            origin.trimmingCharacters(in: .whitespaces) == AppConstants.EditHandoff.boardOrigin
+            let kind = EditedPage.Kind.allCases.first(where: {
+                $0.origin == origin.trimmingCharacters(in: .whitespaces)
+            })
         else { return nil }
-        let hero = path.dropFirst(AppConstants.EditHandoff.startPath.count)
-        let isName = !hero.isEmpty && hero.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
-        return isName ? String(hero) : nil
+        let name = path.dropFirst(AppConstants.EditHandoff.startPath.count)
+        let isName = !name.isEmpty && name.allSatisfy(isNameCharacter)
+        return isName ? EditedPage(kind: kind, name: String(name)) : nil
     }
 
+    // only the board's page asks from the browser; the relay asks on behalf of a page on localhost
     public static func startResponse(hasStarted: Bool) -> Data {
         let head = [
             hasStarted ? "HTTP/1.1 200 OK" : "HTTP/1.1 409 Conflict",

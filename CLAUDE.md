@@ -120,6 +120,11 @@ owns architecture, quality and maintenance.
   Murmur records locked until the next press of the dictation key. It only does so for the board's own
   `Origin` and while that hero's page is the front window. Chrome asks once whether the board may
   reach apps on this device.
+- **The same on localhost**: a window titled "Edit page: <id>" is a site under review in the free mode
+  (F) of the websites repo's page comments. Its dictation goes to the relay on this Mac
+  (`http://127.0.0.1:4410/voice`, no secret, the text stays on the Mac); the relay refuses ids it didn't
+  hand out, and then the text is pasted. The relay asks for the dictation on the page's behalf
+  (`Origin: http://localhost:4410`), so Chrome has nothing to ask. `EditedPage.Kind` holds what differs.
 
 ## Layout
 
@@ -158,6 +163,9 @@ scripts/                 gates.sh, bundle.sh, make-icon.sh, create-signing-cert.
 - `scripts/gates.sh`: swift format lint, swiftlint --strict, release build, tests. Must be
   green before anything counts as done.
 - `scripts/bundle.sh`: builds and signs `build/Murmur.app`. `open build/Murmur.app` to run.
+- **Never quit or restart Murmur on your own.** Ben may be dictating, the audio only lives in memory, and
+  a restart loses it for good (it did on 2026-12-27, a minute and a half on a hero). Build it, tell him it
+  is ready, and let him restart it.
 - `scripts/make-icon.sh`: regenerates `Resources/AppIcon.icns`.
 - Logs: `/usr/bin/log show --last 10m --predicate 'subsystem == "dev.benwinzer.murmur"'` (the
   full path: in zsh `log` is a builtin). Each recording logs its audio block and clipped count.

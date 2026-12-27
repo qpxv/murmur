@@ -3,18 +3,18 @@ import MurmurCore
 import Network
 import os
 
-/// Lets the hero edit page ask for a dictation once it's ready, so no key has to be pressed.
-/// Reachable from this Mac only, and only the board's own pages are answered with more than a refusal.
+/// Lets an edit page ask for a dictation once it's ready, so no key has to be pressed.
+/// Reachable from this Mac only, and only the board's pages and the local relay are answered with more than a refusal.
 /// Waiting costs nothing: the system wakes it up when a page connects.
 @MainActor
 public final class EditStartListener {
     private nonisolated static let logger = Logger(subsystem: Log.subsystem, category: "edit")
 
-    private let onRequest: @MainActor (_ hero: String) async -> Bool
+    private let onRequest: @MainActor (_ page: EditedPage) async -> Bool
     private var listener: NWListener?
 
-    /// `onRequest` gets the hero the page shows and says whether a dictation started.
-    public init(onRequest: @escaping @MainActor (_ hero: String) async -> Bool) {
+    /// `onRequest` gets the page that asks and says whether a dictation started.
+    public init(onRequest: @escaping @MainActor (_ page: EditedPage) async -> Bool) {
         self.onRequest = onRequest
     }
 
@@ -63,8 +63,8 @@ public final class EditStartListener {
 
     private func answer(_ head: Data, on connection: NWConnection) async {
         var hasStarted = false
-        if let hero = EditHandoff.heroToStart(requestHead: head) {
-            hasStarted = await onRequest(hero)
+        if let page = EditHandoff.pageToStart(requestHead: head) {
+            hasStarted = await onRequest(page)
         }
         Self.logger.notice("edit page asked for a dictation, started: \(hasStarted)")
         let response = EditHandoff.startResponse(hasStarted: hasStarted)
