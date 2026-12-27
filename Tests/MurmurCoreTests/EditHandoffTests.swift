@@ -72,6 +72,7 @@ struct EditHandoffTests {
     func noOtherPageCanAskForADictation(origin: String?) {
         #expect(EditHandoff.pageRequest(head: head("POST /dictate/mia HTTP/1.1", origin: origin)) == nil)
         #expect(EditHandoff.pageRequest(head: head("POST /finish/mia HTTP/1.1", origin: origin)) == nil)
+        #expect(EditHandoff.pageRequest(head: head("POST /cancel/mia HTTP/1.1", origin: origin)) == nil)
     }
 
     @Test(arguments: [
@@ -81,6 +82,15 @@ struct EditHandoffTests {
     func aPageCanAskForTheEndOfItsDictation(origin: String, page: EditedPage) {
         let request = head("POST /finish/lena HTTP/1.1", origin: origin)
         #expect(EditHandoff.pageRequest(head: request) == PageRequest(action: .finish, page: page))
+    }
+
+    @Test(arguments: [
+        ("https://winzerdesign-board.vercel.app", EditedPage(kind: .hero, name: "noah")),
+        ("http://localhost:4410", EditedPage(kind: .review, name: "noah")),
+    ])
+    func aPageCanAskToThrowItsDictationAway(origin: String, page: EditedPage) {
+        let request = head("POST /cancel/noah HTTP/1.1", origin: origin)
+        #expect(EditHandoff.pageRequest(head: request) == PageRequest(action: .cancel, page: page))
     }
 
     @Test(arguments: [

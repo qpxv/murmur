@@ -132,6 +132,7 @@ final class DictationController {
         switch request.action {
         case .start: await startLocked(on: request.page)
         case .finish: await finishLocked(on: request.page)
+        case .cancel: await cancelRecording(on: request.page)
         }
     }
 
@@ -152,13 +153,23 @@ final class DictationController {
     /// Ends the locked dictation spoken over `page`, like a press of the dictation key.
     /// `false` when none is running or it belongs somewhere else.
     private func finishLocked(on page: EditedPage) async -> Bool {
-        guard let asked = active, await asked.editPage.value?.page == page,
-            // another dictation can have begun while the page was looked up
-            active?.startedAt == asked.startedAt,
-            gesture.stopLocked() == .stop
-        else { return false }
+        guard await isActive(on: page), gesture.stopLocked() == .stop else { return false }
         stop()
         return true
+    }
+
+    /// Throws away what is being recorded over `page` (its Discard button).
+    /// `false` when nothing is, or it belongs somewhere else.
+    private func cancelRecording(on page: EditedPage) async -> Bool {
+        guard await isActive(on: page), state.isRecording else { return false }
+        cancel()
+        return true
+    }
+
+    private func isActive(on page: EditedPage) async -> Bool {
+        guard let asked = active, await asked.editPage.value?.page == page else { return false }
+        // another dictation can have begun while the page was looked up
+        return active?.startedAt == asked.startedAt
     }
 
     private func perform(_ action: HotkeyAction) {

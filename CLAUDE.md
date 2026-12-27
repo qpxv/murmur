@@ -118,7 +118,8 @@ owns architecture, quality and maintenance.
   browser's process as a signal, so the page never polls. **The page starts the dictation itself**:
   once ready it calls `http://127.0.0.1:47831/dictate/<hero>` (`EditStartListener`, loopback only), and
   Murmur records locked until the next press of the dictation key, or until the page calls
-  `/finish/<hero>` (F in the editor), which only ends the dictation spoken over that same page. It only
+  `/finish/<hero>` (F in the editor) or `/cancel/<hero>` (its Discard, nothing is transcribed or sent);
+  both only touch the dictation spoken over that same page. It only
   starts one for the board's own `Origin` and while that hero's page is the front window. Chrome asks
   once whether the board may reach apps on this device.
 - **The same on localhost**: a window titled "Edit page: <id>" is a site under review in the free mode

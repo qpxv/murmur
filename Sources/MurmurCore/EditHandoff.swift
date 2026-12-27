@@ -45,11 +45,13 @@ public struct PageRequest: Equatable, Sendable {
     public enum Action: CaseIterable, Sendable {
         case start
         case finish
+        case cancel
 
         var path: String {
             switch self {
             case .start: AppConstants.EditHandoff.startPath
             case .finish: AppConstants.EditHandoff.finishPath
+            case .cancel: AppConstants.EditHandoff.cancelPath
             }
         }
     }
