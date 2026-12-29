@@ -11,7 +11,9 @@ struct CleanupPane: View {
         Form {
             Section {
                 Toggle("Clean up with Claude", isOn: $settingsStore.settings.isCleanupEnabled)
-                if settingsStore.settings.isCleanupEnabled
+                Toggle("Use my Claude subscription", isOn: $settingsStore.settings.isSubscriptionEnabled)
+                    .disabled(!settingsStore.settings.isCleanupEnabled)
+                if settingsStore.settings.isCleanupEnabled && !settingsStore.settings.isSubscriptionEnabled
                     && !Keychain.contains(account: AppConstants.Keychain.anthropicAccount)
                 {
                     HStack {
@@ -22,7 +24,10 @@ struct CleanupPane: View {
                     }
                 }
             } footer: {
-                Text("Off: Deepgram's text is pasted as heard, without calling Claude.")
+                Text(
+                    "Off: Deepgram's text is pasted as heard. The subscription shares its limits with Claude Code; "
+                        + "when it can't answer, the paid API takes over."
+                )
             }
 
             Group {
@@ -59,11 +64,15 @@ struct CleanupPane: View {
                     "Anything not cleaned within \(finishSeconds) s of stopping is pasted raw",
                     systemImage: "bolt"
                 )
-                LabeledContent("Model", value: "Claude Sonnet 5.6")
+                LabeledContent("Model", value: modelName)
             }
         }
         .formStyle(.grouped)
         .navigationTitle("Cleanup")
+    }
+
+    private var modelName: String {
+        settingsStore.settings.isSubscriptionEnabled ? AppConstants.Subscription.modelName : "Claude Sonnet 5.6"
     }
 
     private var finishSeconds: Int {

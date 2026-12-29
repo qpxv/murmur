@@ -63,6 +63,20 @@ public enum AppConstants {
         public static let finishTimeout: TimeInterval = shared.finishTimeoutSeconds
     }
 
+    /// Cleanup through the `claude` command on the user's subscription. Mac only: the windows
+    /// laptop has no claude login, so this isn't in shared/config.json.
+    public enum Subscription {
+        public static let model = "claude-opus-5-6"
+        public static let modelName = "Claude Opus 5.6"
+        public static let executablePaths = [
+            "/opt/homebrew/bin/claude", "~/.local/bin/claude", "/usr/local/bin/claude",
+        ]
+        /// The command runs in this empty folder inside Application Support.
+        public static let folderName = "claude"
+        /// Then the api takes over. Leaves it enough of `Cleanup.finishTimeout` to still answer.
+        public static let timeout: TimeInterval = 4
+    }
+
     // the values live in shared/config.json, which the windows app reads too
     public enum Screen {
         private static let shared = SharedFiles.config.screen

@@ -13,7 +13,7 @@ public actor CleanupSession {
         let previous: String
     }
 
-    private let cleaner: ClaudeCleaner?
+    private let cleaner: (any ChunkCleaner)?
     // the screen is filled in once read, before deepgram connects, so before the first chunk
     private var context: CleanupContext
 
@@ -25,8 +25,8 @@ public actor CleanupSession {
     private var inFlight = 0
     private var finishWaiter: CheckedContinuation<Void, Never>?
 
-    /// `cleaner` is `nil` when cleanup is off or no Claude key is set: chunks then stay raw.
-    public init(cleaner: ClaudeCleaner?, vocabulary: [String], appName: String?) {
+    /// `cleaner` is `nil` when cleanup is off or there is no way to reach Claude: chunks then stay raw.
+    public init(cleaner: (any ChunkCleaner)?, vocabulary: [String], appName: String?) {
         self.cleaner = cleaner
         context = CleanupContext(vocabulary: vocabulary, appName: appName, screen: "")
     }
@@ -54,6 +54,7 @@ public actor CleanupSession {
             await waitForRequests()
         }
         requests.forEach { $0.cancel() }
+        await cleaner?.close()
         return DictationTranscript(
             text: assembler.text,
             rawText: assembler.rawText,
@@ -61,8 +62,9 @@ public actor CleanupSession {
         )
     }
 
-    public func cancel() {
+    public func cancel() async {
         requests.forEach { $0.cancel() }
+        await cleaner?.close()
         resumeFinishWaiter()
     }
 

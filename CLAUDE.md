@@ -42,7 +42,18 @@ owns architecture, quality and maintenance.
   bar / tray and the Audio pane. One Deepgram language per dictation (`en` / `de`, no mixed mode);
   vocabulary keyterms work for both. The cleanup prompt is language-neutral (keeps the spoken
   language, formal = polished text in that language, casual stays all lowercase).
-- **Cleanup: `claude-sonnet-5-6`, effort `low`**, `fallbacks: "default"`, via the Messages API
+- **Cleanup on the Mac runs on the Claude subscription first** (`Settings.isSubscriptionEnabled`, on by
+  default, toggle in Cleanup): `claude-opus-5-6`, effort `low`, through the `claude` command
+  (`SubscriptionCleaner` -> `ClaudeProcess`, format in `ClaudeCommand`, numbers in
+  `AppConstants.Subscription`). Since 2026-12-29, because dictation ate the API credit. One process per
+  chunk, started ahead (a cold start costs about 0.35 s more), the spare one closed when the dictation
+  ends, so nothing idles. Any failure (usage limit, signed out, over `Subscription.timeout`) sends the
+  rest of that dictation to the API below, then raw text as before. Measured: 1.57 s median against
+  1.50 s for the API, about $0.0125 of API value per chunk, at most about 3.5% of the weekly limit at
+  320 chunks a day. The command runs with no tools, no user settings or hooks and a bare environment,
+  in an empty folder. The dictated text goes in over stdin, never as an argument (`ps` shows those).
+  Free mode and hero editing use the same path. Windows stays on the API.
+- **Cleanup through the API (Windows, and the Mac's backup): `claude-sonnet-5-6`, effort `low`**, `fallbacks: "default"`, via the Messages API
   over `URLSession` (no official Swift SDK). Paid from the Max plan's included API credit.
   Was `claude-opus-5-5` until 2026-12-29. Compared on 78 real dictation pieces: Sonnet stayed
   closest to Opus (2 to 3% of words differ) for about 43% less, while Haiku 5.5 left many misheard

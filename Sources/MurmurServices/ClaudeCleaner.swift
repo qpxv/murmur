@@ -4,7 +4,7 @@ import os
 
 /// Sends one dictated chunk to Claude for cleanup. Never throws: any failure returns `nil`
 /// and the caller keeps the raw text, so a cleanup problem can never lose speech.
-public struct ClaudeCleaner: Sendable {
+public struct ClaudeCleaner: ChunkCleaner {
     private static let successStatus = 200
 
     private let apiKey: String
@@ -42,6 +42,8 @@ public struct ClaudeCleaner: Sendable {
             return nil
         }
     }
+
+    public func close() {}
 
     private func milliseconds(since start: ContinuousClock.Instant) -> Int {
         Int((ContinuousClock.now - start) / .milliseconds(1))

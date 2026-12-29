@@ -262,13 +262,22 @@ final class DictationController {
         await stream.start(keyterms: settings.vocabulary + screen.terms)
     }
 
-    private func makeCleaner(settings: Settings) -> ClaudeCleaner? {
+    private func makeCleaner(settings: Settings) -> (any ChunkCleaner)? {
         guard settings.isCleanupEnabled, settings.cleanup.hasWork else { return nil }
+        let api = makeAPICleaner(options: settings.cleanup)
+        guard settings.isSubscriptionEnabled,
+            let subscription = SubscriptionCleaner(options: settings.cleanup, fallback: api)
+        else { return api }
+        Task { await subscription.prepare() }
+        return subscription
+    }
+
+    private func makeAPICleaner(options: CleanupOptions) -> ClaudeCleaner? {
         guard let key = Keychain.read(account: AppConstants.Keychain.anthropicAccount), !key.isEmpty else {
-            logger.info("cleanup is on but no claude key is set, pasting raw text")
+            logger.info("cleanup is on but no claude key is set")
             return nil
         }
-        return ClaudeCleaner(apiKey: key, options: settings.cleanup)
+        return ClaudeCleaner(apiKey: key, options: options)
     }
 
 }

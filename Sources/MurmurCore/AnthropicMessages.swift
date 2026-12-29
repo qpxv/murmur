@@ -33,7 +33,7 @@ public enum AnthropicMessages {
 
     // the model sometimes thinks out loud before (or between) its answers, so only the last tagged text
     // counts. no tags means we can't tell text from thoughts
-    private static func taggedText(in answer: String) -> String? {
+    static func taggedText(in answer: String) -> String? {
         guard let close = answer.range(of: closeTag, options: .backwards),
             let open = answer.range(of: openTag, options: .backwards, range: answer.startIndex..<close.lowerBound)
         else { return nil }

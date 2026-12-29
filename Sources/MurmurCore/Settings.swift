@@ -16,6 +16,8 @@ public struct Settings: Codable, Equatable, Sendable {
     public var overlayPosition: OverlayPosition
     /// Let Claude fix misheard words and punctuation before pasting.
     public var isCleanupEnabled: Bool
+    /// Clean up on the user's Claude subscription through the `claude` command; the API is the backup.
+    public var isSubscriptionEnabled: Bool
     /// Which fixes Claude makes and in what style.
     public var cleanup: CleanupOptions
     /// The user's typing speed, for the "time saved" number on the dashboard.
@@ -38,6 +40,7 @@ public struct Settings: Codable, Equatable, Sendable {
         syncedVocabulary: nil,
         overlayPosition: .bottomCenter,
         isCleanupEnabled: true,
+        isSubscriptionEnabled: true,
         cleanup: .defaults,
         typingWordsPerMinute: 100,
         isHistoryEnabled: true,
@@ -54,6 +57,7 @@ public struct Settings: Codable, Equatable, Sendable {
         syncedVocabulary: [String]?,
         overlayPosition: OverlayPosition,
         isCleanupEnabled: Bool,
+        isSubscriptionEnabled: Bool,
         cleanup: CleanupOptions,
         typingWordsPerMinute: Int,
         isHistoryEnabled: Bool,
@@ -68,6 +72,7 @@ public struct Settings: Codable, Equatable, Sendable {
         self.syncedVocabulary = syncedVocabulary
         self.overlayPosition = overlayPosition
         self.isCleanupEnabled = isCleanupEnabled
+        self.isSubscriptionEnabled = isSubscriptionEnabled
         self.cleanup = cleanup
         self.typingWordsPerMinute = typingWordsPerMinute
         self.isHistoryEnabled = isHistoryEnabled
@@ -91,6 +96,9 @@ public struct Settings: Codable, Equatable, Sendable {
             ?? fallback.overlayPosition
         isCleanupEnabled =
             try container.decodeIfPresent(Bool.self, forKey: .isCleanupEnabled) ?? fallback.isCleanupEnabled
+        isSubscriptionEnabled =
+            try container.decodeIfPresent(Bool.self, forKey: .isSubscriptionEnabled)
+            ?? fallback.isSubscriptionEnabled
         cleanup = try container.decodeIfPresent(CleanupOptions.self, forKey: .cleanup) ?? fallback.cleanup
         typingWordsPerMinute =
             try container.decodeIfPresent(Int.self, forKey: .typingWordsPerMinute)
