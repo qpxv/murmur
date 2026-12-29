@@ -34,7 +34,7 @@ public class CleanupResponseTests
     [Fact]
     public void Request_settings_come_from_the_shared_config()
     {
-        Assert.Equal("claude-opus-5-5", AppConstants.Cleanup.Model);
+        Assert.Equal("claude-sonnet-5-6", AppConstants.Cleanup.Model);
         Assert.Equal("low", AppConstants.Cleanup.Effort);
         Assert.Equal("server-side-fallback-2026-07-01", AppConstants.Cleanup.FallbackBeta);
         Assert.Equal(4096, AppConstants.Cleanup.MaxTokens);

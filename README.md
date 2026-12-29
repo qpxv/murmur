@@ -5,7 +5,7 @@ text appears wherever your cursor is: fast, accurate, and cleaned up by Claude. 
 [Windows version](#windows) too.
 
 - **Speech to text:** Deepgram `nova-3`, streamed live while you talk (you never see the raw text).
-- **Cleanup:** Claude Opus 5.5 fixes misheard words (using context and your vocabulary),
+- **Cleanup:** Claude Sonnet 5.6 fixes misheard words (using context and your vocabulary),
   punctuation, stutters and restarted sentences, in a casual, normal or formal style. It works on
   your speech in pieces while you're still talking, so a 10-minute monologue pastes a few seconds
   after you stop.

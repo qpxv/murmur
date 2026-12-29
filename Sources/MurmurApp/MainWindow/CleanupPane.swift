@@ -59,7 +59,7 @@ struct CleanupPane: View {
                     "Anything not cleaned within \(finishSeconds) s of stopping is pasted raw",
                     systemImage: "bolt"
                 )
-                LabeledContent("Model", value: "Claude Opus 5.5")
+                LabeledContent("Model", value: "Claude Sonnet 5.6")
             }
         }
         .formStyle(.grouped)

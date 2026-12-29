@@ -42,8 +42,11 @@ owns architecture, quality and maintenance.
   bar / tray and the Audio pane. One Deepgram language per dictation (`en` / `de`, no mixed mode);
   vocabulary keyterms work for both. The cleanup prompt is language-neutral (keeps the spoken
   language, formal = polished text in that language, casual stays all lowercase).
-- **Cleanup: `claude-opus-5-5`, effort `low`**, `fallbacks: "default"`, via the Messages API
+- **Cleanup: `claude-sonnet-5-6`, effort `low`**, `fallbacks: "default"`, via the Messages API
   over `URLSession` (no official Swift SDK). Paid from the Max plan's included API credit.
+  Was `claude-opus-5-5` until 2026-12-29. Compared on 78 real dictation pieces: Sonnet stayed
+  closest to Opus (2 to 3% of words differ) for about 43% less, while Haiku 5.5 left many misheard
+  words in. The model is set only in `shared/config.json`; its display name is in `CleanupPane`.
   Flow: `DeepgramStream.results` -> `CleanupSession` -> `Chunker` closes chunks at pauses
   (40+ words) or at 150 -> a closed chunk waits for the next segment, then one `ClaudeCleaner`
   request per chunk with `<previous>` and `<next>` context (so sentences split at a chunk edge
